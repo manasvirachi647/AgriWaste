@@ -8,7 +8,8 @@ from app.database import Base
 class UserRole(str, enum.Enum):
     FARMER = "farmer"
     BUYER = "buyer"
-    AGGREGATOR = "aggregator"
+    AGGREGATOR = "aggregator"      # Fleet Owner / Logistics Company
+    TRANSPORTER = "transporter"    # Individual Driver / Transporter
     ADMIN = "admin"
 
 
@@ -22,6 +23,7 @@ class User(Base):
     full_name = Column(String(100), nullable=False)
     phone_number = Column(String(20), nullable=True)
     role = Column(Enum(UserRole), nullable=False, default=UserRole.FARMER)
+    preferred_language = Column(String(10), default="en", nullable=False)
     is_active = Column(Boolean, default=True)
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
@@ -30,6 +32,10 @@ class User(Base):
     farmer_profile = relationship("FarmerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     buyer_profile = relationship("BuyerProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
     aggregator_profile = relationship("AggregatorProfile", back_populates="user", uselist=False, cascade="all, delete-orphan")
+    driver_profile = relationship("Driver", back_populates="user", uselist=False, cascade="all, delete-orphan", foreign_keys="Driver.user_id")
+
+    # Fleet relationships
+    vehicles = relationship("Vehicle", back_populates="owner", cascade="all, delete-orphan", foreign_keys="Vehicle.owner_id")
 
     # Relationships
     listings = relationship("WasteListing", back_populates="farmer", foreign_keys="WasteListing.farmer_id")

@@ -27,7 +27,7 @@ from app.schemas.auth import RegisterRequest
 from app.schemas.listing import WasteListingCreate
 from app.schemas.requirement import BuyerRequirementCreate
 from app.schemas.order import OrderCreateAllocationRequest, OrderContributionItem
-from app.schemas.transport import TransportStatusUpdate
+from app.schemas.transport import TransportStatusUpdate, TransportPickupRequest, TransportDeliverRequest
 from app.schemas.issue import IssueCreate, IssueResolve
 from app.routers import auth, listings, requirements, matches, orders, transport, issues, admin
 
@@ -163,17 +163,22 @@ def run_full_platform_verification():
 
         # Step 7: Transporter Workflow (Week 6)
         print("\n[Step 7] Transporter Claims Job & Updates Route Progress...", flush=True)
-        jobs = transport.get_transport_jobs(db, transporter)
+        jobs = transport.get_transport_jobs(status_filter=None, db=db, current_user=transporter)
         assert len(jobs) >= 1
         job = jobs[0]
         print(f" Transport Job #{job.id} found: Est Distance {job.estimated_distance_km} km | Est Payout Rs.{job.estimated_cost}", flush=True)
         
-        claimed = transport.claim_transport_job(job.id, db, transporter)
+        claimed = transport.accept_transport_job(job_id=job.id, db=db, current_user=transporter)
         assert claimed.aggregator_id == transporter.id
 
-        delivered = transport.update_transport_status(job.id, TransportStatusUpdate(
-            status=TransportStatus.DELIVERED, notes="Delivered 10 tonnes to plant weighbridge"
-        ), db, transporter)
+        picked = transport.confirm_pickup(job_id=job.id, payload=TransportPickupRequest(
+            actual_quantity=10.0, notes="Picked up 10 tonnes"
+        ), db=db, current_user=transporter)
+        assert picked.status == TransportStatus.PICKED_UP
+
+        delivered = transport.update_delivery_status(job_id=job.id, payload=TransportDeliverRequest(
+            notes="Delivered 10 tonnes to plant weighbridge"
+        ), db=db, current_user=transporter)
         assert delivered.status == TransportStatus.DELIVERED
         print(" Transport status advanced to DELIVERED.", flush=True)
 

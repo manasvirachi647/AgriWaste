@@ -6,14 +6,27 @@ from app.database import Base
 
 
 class OrderStatus(str, enum.Enum):
+    OFFER_SENT = "offer_sent"
+    OFFER_ACCEPTED = "offer_accepted"
+    OFFER_REJECTED = "offer_rejected"
+    OFFER_EXPIRED = "offer_expired"
     REQUESTED = "requested"
     ACCEPTED = "accepted"
+    TRANSPORT_PENDING = "transport_pending"
+    TRANSPORT_ASSIGNED = "transport_assigned"
+    PICKUP_IN_PROGRESS = "pickup_in_progress"
+    PICKUP_VERIFIED = "pickup_verified"
     COLLECTION_SCHEDULED = "collection_scheduled"
     COLLECTED = "collected"
     IN_TRANSIT = "in_transit"
+    ARRIVED_AT_DESTINATION = "arrived_at_destination"
+    DELIVERY_VERIFIED = "delivery_verified"
     DELIVERED = "delivered"
+    PAYMENT_PROCESSING = "payment_processing"
     COMPLETED = "completed"
     CANCELLED = "cancelled"
+    DISPUTED = "disputed"
+    ON_HOLD = "on_hold"
 
 
 class Order(Base):
@@ -22,21 +35,32 @@ class Order(Base):
     id = Column(Integer, primary_key=True, index=True)
     buyer_id = Column(Integer, ForeignKey("users.id"), nullable=False, index=True)
     requirement_id = Column(Integer, ForeignKey("buyer_requirements.id"), nullable=True)
+    listing_id = Column(Integer, ForeignKey("waste_listings.id"), nullable=True, index=True)
+    farmer_id = Column(Integer, ForeignKey("users.id"), nullable=True, index=True)
 
     total_quantity = Column(Float, nullable=False)
     unit = Column(String(20), nullable=False, default="tonnes")
     total_amount = Column(Float, nullable=False)
+    offer_price_per_ton = Column(Float, nullable=True)
     
     delivery_address = Column(Text, nullable=False)
     status = Column(Enum(OrderStatus), default=OrderStatus.REQUESTED, nullable=False)
     
+    cancellation_reason = Column(Text, nullable=True)
+    cancellation_actor_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    cancelled_at = Column(DateTime, nullable=True)
+    dispute_reason = Column(Text, nullable=True)
+
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 
-    buyer = relationship("User", back_populates="orders")
+    buyer = relationship("User", foreign_keys=[buyer_id], back_populates="orders")
+    farmer = relationship("User", foreign_keys=[farmer_id])
     requirement = relationship("BuyerRequirement", back_populates="orders")
+    listing = relationship("WasteListing", foreign_keys=[listing_id])
     items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
     transport_jobs = relationship("TransportJob", back_populates="order", cascade="all, delete-orphan")
+    status_history = relationship("OrderStatusHistory", back_populates="order", cascade="all, delete-orphan")
 
 
 class OrderItem(Base):
@@ -60,3 +84,21 @@ class OrderItem(Base):
     order = relationship("Order", back_populates="items")
     listing = relationship("WasteListing", back_populates="order_items")
     farmer = relationship("User")
+
+
+class OrderStatusHistory(Base):
+    """Audit log tracking every order state transition with actor, timestamp and notes."""
+    __tablename__ = "order_status_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, index=True)
+    from_status = Column(String(50), nullable=True)
+    to_status = Column(String(50), nullable=False)
+    actor_id = Column(Integer, ForeignKey("users.id"), nullable=False)
+    actor_role = Column(String(50), nullable=False)
+    action = Column(String(100), nullable=False)
+    notes = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
+
+    order = relationship("Order", back_populates="status_history")
+    actor = relationship("User", foreign_keys=[actor_id])

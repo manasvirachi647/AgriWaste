@@ -54,12 +54,14 @@ def get_transport_jobs(
     current_user: User = Depends(get_current_user)
 ):
     """
-    Lists transport assignments for the authenticated aggregator or admin.
-    Aggregators only see jobs assigned to their own accounts.
+    Lists transport assignments for the authenticated aggregator, transporter, or admin.
+    Transporters see both their assigned jobs and unassigned available jobs.
     """
     query = db.query(TransportJob)
-    if current_user.role == UserRole.AGGREGATOR:
-        query = query.filter(TransportJob.aggregator_id == current_user.id)
+    if current_user.role in (UserRole.AGGREGATOR, UserRole.TRANSPORTER):
+        query = query.filter(
+            (TransportJob.aggregator_id == current_user.id) | (TransportJob.aggregator_id.is_(None))
+        )
     elif current_user.role != UserRole.ADMIN:
         raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to access transport jobs")
 
@@ -103,16 +105,20 @@ def get_job_details(
 
 
 @router.post("/jobs/{job_id}/accept", response_model=TransportJobResponse)
+@router.post("/jobs/{job_id}/claim", response_model=TransportJobResponse)
 def accept_transport_job(
     job_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(require_role(UserRole.AGGREGATOR))
+    current_user: User = Depends(get_current_user)
 ):
     """
-    Aggregator accepts an assigned transport job.
+    Transporter / Aggregator accepts an assigned or available transport job.
     Changes job status to Accepted and moves it into Active Trips.
     Prevents duplicate acceptance or accepting another aggregator's job.
     """
+    if current_user.role not in (UserRole.AGGREGATOR, UserRole.TRANSPORTER, UserRole.ADMIN):
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Only transporters can accept transport jobs")
+
     job = db.query(TransportJob).filter(TransportJob.id == job_id).first()
     if not job:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transport job not found")
@@ -132,8 +138,9 @@ def accept_transport_job(
 
     # Update related Order status
     order = db.query(Order).filter(Order.id == job.order_id).first()
-    if order and order.status in (OrderStatus.REQUESTED, OrderStatus.ACCEPTED):
-        order.status = OrderStatus.COLLECTION_SCHEDULED
+    if order:
+        if order.status in (OrderStatus.REQUESTED, OrderStatus.ACCEPTED, OrderStatus.TRANSPORT_PENDING):
+            order.status = OrderStatus.TRANSPORT_ASSIGNED
 
     db.commit()
     db.refresh(job)
@@ -279,6 +286,41 @@ def update_delivery_status(
             item.farmer_status = "delivered"
             if item.delivered_quantity is None:
                 item.delivered_quantity = item.collected_quantity or item.committed_quantity
+
+    db.commit()
+    db.refresh(job)
+    return job
+
+
+@router.patch("/jobs/{job_id}/status", response_model=TransportJobResponse)
+def update_transport_job_status(
+    job_id: int,
+    payload: TransportStatusUpdate,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Transporter or admin advances transport status (e.g. in_transit, delivered).
+    """
+    job = db.query(TransportJob).filter(TransportJob.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Transport job not found")
+
+    if current_user.role in (UserRole.AGGREGATOR, UserRole.TRANSPORTER) and job.aggregator_id != current_user.id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Not authorized to update this job")
+
+    job.status = payload.status
+    if payload.notes:
+        job.notes = payload.notes
+    if payload.status == TransportStatus.DELIVERED:
+        job.delivered_at = datetime.now(timezone.utc)
+        order = db.query(Order).filter(Order.id == job.order_id).first()
+        if order:
+            order.status = OrderStatus.DELIVERED
+            for item in order.items:
+                item.farmer_status = "delivered"
+                if item.delivered_quantity is None:
+                    item.delivered_quantity = item.collected_quantity or item.committed_quantity
 
     db.commit()
     db.refresh(job)

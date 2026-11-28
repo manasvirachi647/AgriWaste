@@ -5,7 +5,7 @@ from sqlalchemy import or_
 from app.database import get_db
 from app.core.security import hash_password, verify_password, create_access_token
 from app.models.user import User, UserRole, FarmerProfile, BuyerProfile, AggregatorProfile
-from app.schemas.auth import RegisterRequest, LoginRequest, TokenResponse
+from app.schemas.auth import RegisterRequest, LoginRequest, TokenResponse, LanguageUpdateRequest
 from app.schemas.user import UserResponse
 from app.routers.deps import get_current_user
 
@@ -59,6 +59,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         full_name=data.full_name.strip(),
         phone_number=data.phone_number.strip() if data.phone_number else None,
         role=data.role,
+        preferred_language=data.preferred_language or "en",
         is_active=True,
     )
     db.add(new_user)
@@ -79,7 +80,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
             industry_type=data.industry_type.strip() if data.industry_type else "Biomass / Biofuel",
         )
         db.add(buyer_prof)
-    elif data.role == UserRole.AGGREGATOR:
+    elif data.role in (UserRole.AGGREGATOR, UserRole.TRANSPORTER):
         agg_prof = AggregatorProfile(
             user_id=new_user.id,
             vehicle_type=data.vehicle_type.strip() if data.vehicle_type else "Medium Commercial Truck",
@@ -87,6 +88,30 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
             operating_district=data.district.strip() if data.district else "Ahmedabad",
         )
         db.add(agg_prof)
+
+        # Also create initial Vehicle record if vehicle_number provided
+        if data.vehicle_number and data.vehicle_number.strip():
+            from app.models.fleet import Vehicle, VerificationStatus, Driver
+            clean_veh_no = data.vehicle_number.strip().upper()
+            existing_veh = db.query(Vehicle).filter(Vehicle.vehicle_number == clean_veh_no).first()
+            if not existing_veh:
+                veh = Vehicle(
+                    owner_id=new_user.id,
+                    vehicle_type=data.vehicle_type.strip() if data.vehicle_type else "Tractor Trolley",
+                    vehicle_number=clean_veh_no,
+                    capacity_tonnes=10.0,
+                    verification_status=VerificationStatus.PENDING_VERIFICATION,
+                    is_available=True
+                )
+                db.add(veh)
+
+            driver = Driver(
+                user_id=new_user.id,
+                fleet_owner_id=new_user.id if data.role == UserRole.AGGREGATOR else None,
+                verification_status=VerificationStatus.PENDING_VERIFICATION,
+                is_active=True
+            )
+            db.add(driver)
 
     db.commit()
     db.refresh(new_user)
@@ -138,4 +163,27 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
 @router.get("/me", response_model=UserResponse)
 def get_my_profile(current_user: User = Depends(get_current_user)):
     """Get the profile of the currently authenticated user."""
+    return current_user
+
+
+@router.patch("/language", response_model=UserResponse)
+def update_language_preference(
+    payload: LanguageUpdateRequest,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    Module 1: Multilingual Application - Persistent language setting in Profile/Settings.
+    Updates and persists user's preferred language (e.g. 'gu', 'hi', 'en').
+    """
+    valid_languages = ["en", "gu", "hi"]
+    if payload.preferred_language.lower() not in valid_languages:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"Unsupported language code '{payload.preferred_language}'. Supported: {valid_languages}"
+        )
+
+    current_user.preferred_language = payload.preferred_language.lower()
+    db.commit()
+    db.refresh(current_user)
     return current_user

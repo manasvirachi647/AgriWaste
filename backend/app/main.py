@@ -12,6 +12,7 @@ from app.routers import (
     matches,
     orders,
     transport,
+    fleet,
     issues,
     admin,
 )
@@ -72,5 +73,6 @@ app.include_router(requirements.router, prefix=settings.API_V1_STR)
 app.include_router(matches.router, prefix=settings.API_V1_STR)
 app.include_router(orders.router, prefix=settings.API_V1_STR)
 app.include_router(transport.router, prefix=settings.API_V1_STR)
+app.include_router(fleet.router, prefix=settings.API_V1_STR)
 app.include_router(issues.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)

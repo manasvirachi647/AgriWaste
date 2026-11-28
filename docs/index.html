@@ -4437,6 +4437,14 @@
     }
 
     async function handleFarmerAcceptOrder(orderId) {
+      if (isBackendLive && authToken) {
+        try {
+          await apiRequest(`/orders/${orderId}/accept-offer`, 'POST');
+        } catch(err) {
+          console.warn("Backend accept-offer sync error:", err);
+        }
+      }
+
       if (!store.orders) store.orders = [];
       const order = store.orders.find(o => o.id === orderId);
       if (!order) return;
@@ -4504,6 +4512,13 @@
 
     async function handleFarmerRejectOrder(orderId) {
       if (!confirm("Are you sure you want to reject this order?")) return;
+      if (isBackendLive && authToken) {
+        try {
+          await apiRequest(`/orders/${orderId}/reject-offer`, 'POST', { reason: "Declined by farmer" });
+        } catch(err) {
+          console.warn("Backend reject-offer sync error:", err);
+        }
+      }
       const order = store.orders.find(o => o.id === orderId);
       if (!order) return;
       order.status = 'rejected';
@@ -5603,15 +5618,35 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
     }
     window.closeSupplierDetailsModal = closeSupplierDetailsModal;
 
-    function handleExpressInterest(listingId) {
+    async function handleExpressInterest(listingId) {
       const l = store.listings.find(x => x.id === listingId);
       if (!l) return;
+
+      const qty = parseFloat(l.available_quantity) || 5;
+      const price = parseFloat(l.price_per_unit) || 1500;
+      const totalAmt = qty * price;
+      const ordNum = "ORD-" + Math.floor(100 + Math.random() * 900);
+
+      let backendOrderId = null;
+      if (isBackendLive && authToken) {
+        try {
+          const res = await apiRequest('/orders/offer', 'POST', {
+            listing_id: l.id,
+            quantity: qty,
+            offer_price_per_ton: price,
+            delivery_address: (currentUser.address || currentUser.facility_address || "Sanand GIDC Biofuel Plant, Ahmedabad")
+          });
+          if (res && res.id) backendOrderId = res.id;
+        } catch(err) {
+          console.warn("Backend direct offer submission error, using resilient store:", err);
+        }
+      }
 
       if (!store.interests) store.interests = [];
       const exists = store.interests.some(i => i.listing_id === listingId && i.buyer_id === currentUser.id);
       if (!exists) {
         store.interests.push({
-          id: Date.now(),
+          id: backendOrderId || Date.now(),
           listing_id: listingId,
           farmer_id: l.farmer_id,
           buyer_id: currentUser.id,
@@ -5629,14 +5664,9 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
         o.status !== 'completed' && o.status !== 'rejected' && o.status !== 'cancelled'
       );
 
-      const qty = parseFloat(l.available_quantity) || 5;
-      const price = parseFloat(l.price_per_unit) || 1500;
-      const totalAmt = qty * price;
-      const ordNum = "ORD-" + Math.floor(100 + Math.random() * 900);
-
       if (!existingOrder) {
         const newOffer = {
-          id: Date.now(),
+          id: backendOrderId || Date.now(),
           order_number: ordNum,
           farmer_id: l.farmer_id,
           farmer_name: l.farmer_name || "Farmer",
@@ -5653,7 +5683,7 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
           unit: l.unit || "tonnes",
           agreed_price: price,
           total_amount: totalAmt,
-          status: "awaiting_confirmation",
+          status: "offer_sent",
           payment_status: "pending",
           date: new Date().toISOString().split('T')[0],
           items: [{
@@ -6715,6 +6745,14 @@ Individual dispatch requests sent to farmers.`);
 
     // Accept Transport Job
     async function handleAcceptTransportJob(jobId) {
+      if (isBackendLive && authToken) {
+        try {
+          await apiRequest(`/transport/jobs/${jobId}/accept`, 'POST');
+        } catch(err) {
+          console.warn("Backend accept transport job sync error:", err);
+        }
+      }
+
       if (!store.transportJobs) store.transportJobs = [];
       const j = store.transportJobs.find(x => x.id === jobId);
       if (!j) return;

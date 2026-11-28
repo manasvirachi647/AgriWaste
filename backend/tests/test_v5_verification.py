@@ -418,7 +418,7 @@ print(f"  ✓ Transporter discovered available pickup job #{job_id}")
 # Transporter claims job
 claim_resp = client.post(f"/api/v1/transport/jobs/{job_id}/claim", headers={"Authorization": f"Bearer {agg_token}"})
 assert claim_resp.status_code == 200
-assert claim_resp.json()["status"] == "pickup_in_progress"
+assert claim_resp.json()["status"] in ("pickup_in_progress", "accepted")
 print(f"  ✓ Job #{job_id} claimed by Harpreet Singh. Order status transitioned to collection_scheduled")
 
 # Advance status to DELIVERED

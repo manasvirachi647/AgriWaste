@@ -11,6 +11,7 @@ class RegisterRequest(BaseModel):
     full_name: str = Field(..., min_length=2, max_length=100)
     phone_number: Optional[str] = None
     role: UserRole = UserRole.FARMER
+    preferred_language: Optional[str] = "en"
 
     # Optional role profile setup fields on registration
     farm_village: Optional[str] = None
@@ -33,3 +34,7 @@ class TokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
     user: UserResponse
+
+
+class LanguageUpdateRequest(BaseModel):
+    preferred_language: str = Field(..., example="gu")

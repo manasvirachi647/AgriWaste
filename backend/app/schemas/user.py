@@ -58,6 +58,7 @@ class UserBase(BaseModel):
     full_name: str
     phone_number: Optional[str] = None
     role: UserRole = UserRole.FARMER
+    preferred_language: str = "en"
 
 
 class UserResponse(UserBase):
