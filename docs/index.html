@@ -158,7 +158,7 @@
         </button>
       </div>
 
-      <!-- Buyer Drawer Menu (Home, Requirements, Best Matches / Suppliers, My Orders) -->
+      <!-- Buyer Drawer Menu (Home, Requirements, Market, Best Matches, My Orders) -->
       <div id="buyer-drawer-menu" class="space-y-1 hidden">
         <button onclick="handleBuyerDrawerNav('home')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-800 hover:bg-amber-50 hover:text-harvest-700 transition">
           <span class="text-base">🏠</span>
@@ -168,10 +168,14 @@
           <span class="text-base">📋</span>
           <span>Requirements</span>
         </button>
+        <button onclick="handleBuyerDrawerNav('market')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-800 hover:bg-amber-50 hover:text-harvest-700 transition">
+          <span class="text-base">🛒</span>
+          <span>Market</span>
+        </button>
         <button onclick="handleBuyerDrawerNav('suppliers')" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-slate-800 hover:bg-amber-50 hover:text-harvest-700 transition">
           <span class="flex items-center gap-3">
             <span class="text-base">🎯</span>
-            <span>Best Matches / Suppliers</span>
+            <span>Best Matches</span>
           </span>
           <span id="buyer-dot-suppliers" class="w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200 animate-pulse hidden"></span>
         </button>
@@ -772,20 +776,57 @@
         </div>
 
 
-        <!-- SUBTAB 3: FIND SUPPLIERS / MATCHING LISTINGS (FEATURE 4) -->
+        <!-- SUBTAB 3: BEST MATCHES (STRICTLY MATCHED TO BUYER REQUIREMENTS) -->
         <div id="buyer-sub-suppliers" class="space-y-4 hidden">
           <div>
-            <h2 class="text-base font-black text-slate-900 leading-tight">Find Suppliers</h2>
-            <p class="text-[11px] text-slate-500 font-medium">Explore active farmer crop residue listings matching your plant needs</p>
+            <h2 class="text-base font-black text-slate-900 leading-tight">Best Matches</h2>
+            <p class="text-[11px] text-slate-500 font-medium">Farmer crop residue listings that match your posted requirements</p>
+          </div>
+
+          <div id="buyer-suppliers-controls" class="space-y-3">
+            <!-- Order Builder Quick Access Bar -->
+            <div id="buyer-builder-quick-bar" class="p-3 bg-gradient-to-r from-emerald-50 to-agri-50 border border-agri-200 rounded-2xl shadow-xs flex justify-between items-center text-xs">
+              <div class="flex items-center gap-2">
+                <span class="text-base">📦</span>
+                <div>
+                  <span class="font-bold text-slate-800 block leading-tight">Multi-Farmer Order Builder</span>
+                  <span class="text-[10px] text-agri-800"><span id="buyer-builder-count">0</span> farmers selected (<span id="buyer-builder-qty">0.0</span> Tonnes)</span>
+                </div>
+              </div>
+              <button onclick="openOrderBuilderModal()" class="px-3 py-1.5 bg-agri-700 hover:bg-agri-800 text-white font-black rounded-xl text-xs shadow-xs transition active:scale-95">
+                Open Builder ➔
+              </button>
+            </div>
+
+            <!-- Filter & Search Toolbar -->
+            <div class="flex gap-2 text-xs">
+              <input type="text" id="buyer-supplier-search" oninput="renderBuyerSuppliers()" placeholder="🔍 Search matched listings..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-medium" />
+              <select id="buyer-supplier-filter-req" onchange="renderBuyerSuppliers()" class="px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-medium text-xs">
+                <option value="all">All Matched Requirements</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="buyer-suppliers-container" class="space-y-2.5">
+            <!-- Populated via renderBuyerSuppliers -->
+          </div>
+        </div>
+
+
+        <!-- SUBTAB 3B: MARKET (ALL AVAILABLE FARMER LISTINGS) -->
+        <div id="buyer-sub-market" class="space-y-4 hidden">
+          <div>
+            <h2 class="text-base font-black text-slate-900 leading-tight">Market</h2>
+            <p class="text-[11px] text-slate-500 font-medium">Browse all crop waste listings posted by farmers across Gujarat</p>
           </div>
 
           <!-- Order Builder Quick Access Bar -->
-          <div id="buyer-builder-quick-bar" class="p-3 bg-gradient-to-r from-emerald-50 to-agri-50 border border-agri-200 rounded-2xl shadow-xs flex justify-between items-center text-xs">
+          <div class="p-3 bg-gradient-to-r from-emerald-50 to-agri-50 border border-agri-200 rounded-2xl shadow-xs flex justify-between items-center text-xs">
             <div class="flex items-center gap-2">
               <span class="text-base">📦</span>
               <div>
                 <span class="font-bold text-slate-800 block leading-tight">Multi-Farmer Order Builder</span>
-                <span class="text-[10px] text-agri-800"><span id="buyer-builder-count">0</span> farmers selected (<span id="buyer-builder-qty">0.0</span> Tonnes)</span>
+                <span class="text-[10px] text-agri-800"><span id="buyer-market-builder-count">0</span> farmers selected (<span id="buyer-market-builder-qty">0.0</span> Tonnes)</span>
               </div>
             </div>
             <button onclick="openOrderBuilderModal()" class="px-3 py-1.5 bg-agri-700 hover:bg-agri-800 text-white font-black rounded-xl text-xs shadow-xs transition active:scale-95">
@@ -793,16 +834,16 @@
             </button>
           </div>
 
-          <!-- Filter & Search Toolbar -->
+          <!-- Search & Material Filter Toolbar -->
           <div class="flex gap-2 text-xs">
-            <input type="text" id="buyer-supplier-search" oninput="renderBuyerSuppliers()" placeholder="🔍 Search material or location..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-medium" />
-            <select id="buyer-supplier-filter-req" onchange="renderBuyerSuppliers()" class="px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-medium text-xs">
-              <option value="all">All Materials</option>
+            <input type="text" id="buyer-market-search" oninput="renderBuyerMarket()" placeholder="🔍 Search crop, farmer, or location..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white font-medium" />
+            <select id="buyer-market-filter-material" onchange="renderBuyerMarket()" class="px-2.5 py-2 border border-slate-300 rounded-xl bg-white font-medium text-xs">
+              <option value="all">All Crops</option>
             </select>
           </div>
 
-          <div id="buyer-suppliers-container" class="space-y-2.5">
-            <!-- Populated via renderBuyerSuppliers -->
+          <div id="buyer-market-container" class="space-y-2.5">
+            <!-- Populated via renderBuyerMarket -->
           </div>
         </div>
 
@@ -2470,10 +2511,14 @@
       const matchListingIds = [];
       myReqs.forEach(r => {
         (store.listings || []).forEach(l => {
-          if (l.status === 'available' && (parseFloat(l.available_quantity) || 0) > 0 &&
-              (l.material_name || '').toLowerCase().includes((r.material_name || '').toLowerCase())) {
-            const lid = String(l.id);
-            if (!matchListingIds.includes(lid)) matchListingIds.push(lid);
+          if ((l.status === 'available' || l.status === 'partially_reserved') && (parseFloat(l.available_quantity) || 0) > 0) {
+            const matched = (typeof computeBuyerListingMatch === 'function')
+              ? (computeBuyerListingMatch(l, r) !== null)
+              : (l.material_name || '').toLowerCase().includes((r.material_name || '').toLowerCase());
+            if (matched) {
+              const lid = String(l.id);
+              if (!matchListingIds.includes(lid)) matchListingIds.push(lid);
+            }
           }
         });
       });
@@ -2494,7 +2539,7 @@
       const farmerOrders = (store.orders || []).filter(o => 
         (String(o.farmer_id) === String(currentUser.id) || (o.items && o.items.some(i => String(i.farmer_id) === String(currentUser.id))))
       );
-      const pendingOffers = farmerOrders.filter(o => o.status === 'pending' || o.status === 'awaiting_confirmation');
+      const pendingOffers = farmerOrders.filter(o => o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'offer_sent');
       if (pendingOffers.length === 0) return '';
       return pendingOffers.map(o => `${o.id}:${o.status}:${o.total_price || ''}`).sort().join('|');
     }
@@ -3819,7 +3864,7 @@
       const activeListings = myListings.filter(l => l.status === 'available');
       const totalTonnes = activeListings.reduce((sum, l) => sum + (parseFloat(l.available_quantity) || 0), 0);
       const activeBuyerDemands = buyerReqs.filter(r => r.status === 'open' || r.status === 'partially_fulfilled');
-      const activeOrders = myOrders.filter(o => ['pending', 'awaiting_confirmation', 'confirmed', 'pickup_scheduled', 'collected', 'in_transit'].includes(o.status));
+      const activeOrders = myOrders.filter(o => ['pending', 'awaiting_confirmation', 'offer_sent', 'confirmed', 'pickup_scheduled', 'collected', 'in_transit'].includes(o.status));
       const pendingPickups = myOrders.filter(o => ['confirmed', 'pickup_scheduled'].includes(o.status));
 
       // Update KPI cards
@@ -3842,7 +3887,7 @@
           ordPreview.innerHTML = `<div class="p-4 bg-white rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-500">No active buyer orders. When an industry sends an offer for your residue, it appears here.</div>`;
         } else {
           myOrders.slice(0, 3).forEach(o => {
-            const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer';
+            const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent';
             const isTransit = o.status === 'in_transit';
             const isDelivered = o.status === 'delivered';
             const isCompleted = o.status === 'completed';
@@ -4359,7 +4404,7 @@
       }
 
       myOrders.forEach(o => {
-        const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer';
+        const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent';
         const isConfirmed = o.status === 'confirmed' || o.status === 'pickup_scheduled';
         const isInTransit = o.status === 'in_transit';
         const isDelivered = o.status === 'delivered';
@@ -4941,7 +4986,7 @@
       if (vBuyer) vBuyer.classList.remove("hidden");
 
       // Hide all buyer subtabs
-      ['home', 'requirements', 'suppliers', 'orders', 'profile'].forEach(t => {
+      ['home', 'requirements', 'market', 'suppliers', 'orders', 'profile'].forEach(t => {
         const sub = document.getElementById("buyer-sub-" + t);
         if (sub) sub.classList.add("hidden");
         const btn = document.getElementById("bnav-" + t);
@@ -4967,6 +5012,7 @@
       // Render tab data
       if (tabName === 'home') renderBuyerDashboard();
       else if (tabName === 'requirements') renderBuyerRequirements();
+      else if (tabName === 'market') renderBuyerMarket();
       else if (tabName === 'suppliers') renderBuyerSuppliers();
       else if (tabName === 'orders') renderBuyerOrders();
       else if (tabName === 'profile') renderBuyerProfile();
@@ -5474,25 +5520,51 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
     }
     window.openRequirementMatches = openRequirementMatches;
 
-    // FEATURE 4: FIND SUPPLIERS / MATCHING LISTINGS
+    // Helper: check if a listing matches a buyer requirement and calculate realistic match score
+    function computeBuyerListingMatch(listing, req) {
+      const lMat = (listing.material_name || '').trim().toLowerCase();
+      const rMat = (req.material_name || '').trim().toLowerCase();
+      if (!lMat || !rMat) return null;
+      const matMatches = (lMat === rMat || lMat.includes(rMat) || rMat.includes(lMat));
+      if (!matMatches) return null;
+
+      let score = 50; // Base score for crop material match
+      const lPrice = parseFloat(listing.price_per_unit) || 0;
+      const maxPrice = parseFloat(req.target_price_max || req.max_price_per_ton || 0);
+      if (maxPrice > 0) {
+        if (lPrice <= maxPrice) score += 25;
+        else if (lPrice <= maxPrice * 1.15) score += 12;
+        else return null; // Too expensive for this requirement
+      } else {
+        score += 20;
+      }
+
+      const lQty = parseFloat(listing.available_quantity) || 0;
+      const rQty = parseFloat(req.required_quantity || req.quantity_needed || 1);
+      if (lQty >= rQty) score += 15;
+      else if (lQty >= rQty * 0.5) score += 10;
+      else score += 5;
+
+      const lLoc = (listing.location_name || '').toLowerCase();
+      const rLoc = (req.delivery_location || currentUser?.district || '').toLowerCase();
+      if (lLoc && rLoc && (lLoc.includes(rLoc) || rLoc.includes(lLoc))) {
+        score += 10;
+      } else {
+        score += 5;
+      }
+      return Math.min(99, Math.round(score));
+    }
+
+    // FEATURE 4: BEST MATCHES (STRICTLY ONLY LISTINGS MATCHING BUYER'S ACTIVE REQUIREMENTS)
     async function renderBuyerSuppliers() {
       const container = document.getElementById("buyer-suppliers-container");
+      const controls = document.getElementById("buyer-suppliers-controls");
       if (!container) return;
 
       const myReqs = await getBuyerRequirementsData();
-      const activeReqs = myReqs.filter(r => r.status === 'open' || r.status === 'partially_fulfilled');
-
-      // Populate filter dropdown with requirements
-      const filterSelect = document.getElementById("buyer-supplier-filter-req");
-      if (filterSelect && filterSelect.options.length <= 1) {
-        filterSelect.innerHTML = `<option value="all">All Available Residues</option>`;
-        activeReqs.forEach(r => {
-          const opt = document.createElement("option");
-          opt.value = r.id;
-          opt.textContent = `Match #REQ-${r.id} (${r.material_name})`;
-          filterSelect.appendChild(opt);
-        });
-      }
+      const activeReqs = (myReqs || []).filter(r =>
+        r.status === 'open' || r.status === 'partially_fulfilled' || r.status === 'Active'
+      );
 
       // Update Order Builder quick access bar
       const bCount = document.getElementById("buyer-builder-count");
@@ -5503,23 +5575,183 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
         bQty.textContent = totalAllocQty.toFixed(1);
       }
 
+      // If buyer has NOT posted any active requirement yet, show empty prompt instead of all listings!
+      if (activeReqs.length === 0) {
+        if (controls) controls.classList.add("hidden");
+        container.innerHTML = `
+          <div class="p-6 bg-white rounded-3xl border border-dashed border-amber-300 text-center space-y-3 text-xs text-slate-600 shadow-xs">
+            <div class="text-4xl">🎯</div>
+            <div class="font-black text-slate-900 text-sm">No Requirements Posted Yet</div>
+            <p class="leading-relaxed">Post your crop residue requirement first to see matching farmer listings here. You can also browse all farmer listings anytime in the <b>Market</b> menu.</p>
+            <div class="flex items-center justify-center gap-2 pt-1">
+              <button onclick="openPostRequirementModal()" class="px-4 py-2 bg-harvest-600 hover:bg-harvest-700 text-white font-bold rounded-xl text-xs shadow-xs transition active:scale-95">
+                + Post Requirement
+              </button>
+              <button onclick="switchBuyerTab('market')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition active:scale-95">
+                🛒 Open Market
+              </button>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      if (controls) controls.classList.remove("hidden");
+
+      // Always refresh filter dropdown with current buyer's active requirements
+      const filterSelect = document.getElementById("buyer-supplier-filter-req");
+      const prevSelected = filterSelect ? filterSelect.value : "all";
+      if (filterSelect) {
+        filterSelect.innerHTML = `<option value="all">All Matched Requirements</option>`;
+        activeReqs.forEach(r => {
+          const opt = document.createElement("option");
+          opt.value = String(r.id);
+          opt.textContent = `#REQ-${r.id} (${r.material_name})`;
+          filterSelect.appendChild(opt);
+        });
+        const stillValid = prevSelected === 'all' || activeReqs.some(r => String(r.id) === String(prevSelected));
+        filterSelect.value = stillValid ? prevSelected : 'all';
+      }
+
       const searchVal = (document.getElementById("buyer-supplier-search") ? document.getElementById("buyer-supplier-search").value.trim().toLowerCase() : "");
       const selectedReqId = filterSelect ? filterSelect.value : "all";
 
-      let listings = (store.listings || []).filter(l => l.status === 'available' && l.available_quantity > 0);
+      let allListings = (store.listings || []).filter(l =>
+        (l.status === 'available' || l.status === 'partially_reserved') && (parseFloat(l.available_quantity) || 0) > 0
+      );
 
-      if (selectedReqId !== 'all') {
-        const req = store.requirements.find(r => r.id === parseInt(selectedReqId));
-        if (req) {
-          listings = listings.filter(l => 
-            (l.material_name || '').toLowerCase().includes(req.material_name.toLowerCase()) &&
-            l.price_per_unit <= (req.target_price_max * 1.15)
-          );
+      // Strictly filter to ONLY listings that match the selected requirement (or any active requirement if 'all')
+      const reqsToCheck = selectedReqId === 'all'
+        ? activeReqs
+        : activeReqs.filter(r => String(r.id) === String(selectedReqId));
+
+      let matchedEntries = [];
+      allListings.forEach(l => {
+        let bestScore = null;
+        let bestReq = null;
+        reqsToCheck.forEach(r => {
+          const sc = computeBuyerListingMatch(l, r);
+          if (sc !== null && (bestScore === null || sc > bestScore)) {
+            bestScore = sc;
+            bestReq = r;
+          }
+        });
+        if (bestScore !== null) {
+          matchedEntries.push({ listing: l, score: bestScore, matchedReq: bestReq });
         }
-      }
+      });
 
       if (searchVal) {
-        listings = listings.filter(l => 
+        matchedEntries = matchedEntries.filter(entry => {
+          const l = entry.listing;
+          return (l.material_name || '').toLowerCase().includes(searchVal) ||
+                 (l.location_name || '').toLowerCase().includes(searchVal) ||
+                 (l.farmer_name || '').toLowerCase().includes(searchVal);
+        });
+      }
+
+      // Sort highest match score first
+      matchedEntries.sort((a, b) => b.score - a.score);
+
+      container.innerHTML = "";
+      if (matchedEntries.length === 0) {
+        container.innerHTML = `
+          <div class="p-6 bg-white rounded-3xl border border-dashed border-slate-300 text-center space-y-2.5 text-xs text-slate-500 shadow-xs">
+            <div class="text-3xl">🌾</div>
+            <div class="font-bold text-slate-800 text-sm">No Matching Farmer Listings Found</div>
+            <p>None of the current farmer listings match your active requirement(s) yet.</p>
+            <button onclick="switchBuyerTab('market')" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-xs transition">
+              🛒 Browse All Listings in Market
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      matchedEntries.forEach(({ listing: l, score, matchedReq }) => {
+        const isAdded = buyerAllocation.contributions.some(c => c.listing_id === l.id);
+        const hasInterest = store.interests && store.interests.some(i => i.listing_id === l.id && i.buyer_id === currentUser.id);
+
+        container.innerHTML += `
+          <div class="p-4 bg-white rounded-3xl border border-emerald-200 shadow-xs space-y-2.5 text-xs">
+            <div class="flex justify-between items-start">
+              <div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="font-black text-slate-900">${l.farmer_name || 'Farmer'}</span>
+                  <span class="text-[9px] font-black px-2 py-0.5 bg-emerald-100 text-emerald-800 rounded-full">🎯 ${score}% Match</span>
+                  ${matchedReq ? `<span class="text-[9px] font-bold px-2 py-0.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-full">#REQ-${matchedReq.id}</span>` : ''}
+                </div>
+                <div class="text-sm font-black text-slate-900 mt-0.5">${l.material_name}</div>
+                <div class="text-[11px] text-slate-500">📍 ${l.location_name} • Form: ${l.storage_type || 'Dry covered shed'}</div>
+              </div>
+              <div class="text-right">
+                <span class="text-sm font-black text-agri-700">₹${l.price_per_unit}/T</span>
+                <div class="text-[10px] text-slate-500">Stock: <b>${l.available_quantity} ${l.unit || 'tonnes'}</b></div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+              <span class="text-[10px] text-slate-400">Moisture: <b>${l.moisture_condition || 'Dry (< 12%)'}</b></span>
+              <div class="flex items-center gap-1.5">
+                <button onclick="openSupplierDetailsModal(${l.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px]">
+                  Details
+                </button>
+                <button onclick="handleExpressInterest(${l.id})" id="btn-interest-${l.id}" data-interest-btn="${l.id}" class="px-2.5 py-1 ${hasInterest ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-harvest-50 hover:bg-harvest-100 text-harvest-700 border-harvest-200'} font-bold rounded-lg text-[11px] border">
+                  ${hasInterest ? '✓ Offer Sent' : 'Express Interest'}
+                </button>
+                <button onclick="addFarmerToAllocation(${l.id})" class="px-3 py-1 ${isAdded ? 'bg-emerald-600 text-white' : 'bg-agri-700 hover:bg-agri-800 text-white'} font-bold rounded-lg text-[11px] shadow-xs active:scale-95 transition">
+                  ${isAdded ? '✓ Added' : '+ Add to Order'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    // FEATURE 4B: OPEN MARKET (SHOWS ALL FARMER LISTINGS REGARDLESS OF REQUIREMENTS)
+    async function renderBuyerMarket() {
+      const container = document.getElementById("buyer-market-container");
+      if (!container) return;
+
+      // Update Order Builder quick access bar
+      const mCount = document.getElementById("buyer-market-builder-count");
+      const mQty = document.getElementById("buyer-market-builder-qty");
+      if (mCount && mQty) {
+        mCount.textContent = buyerAllocation.contributions.length;
+        const totalAllocQty = buyerAllocation.contributions.reduce((s, c) => s + (parseFloat(c.allocated_quantity) || 0), 0);
+        mQty.textContent = totalAllocQty.toFixed(1);
+      }
+
+      let allListings = (store.listings || []).filter(l =>
+        (l.status === 'available' || l.status === 'partially_reserved') && (parseFloat(l.available_quantity) || 0) > 0
+      );
+
+      // Populate material filter dropdown dynamically from available listings
+      const matSelect = document.getElementById("buyer-market-filter-material");
+      const prevMat = matSelect ? matSelect.value : "all";
+      if (matSelect) {
+        const uniqueMats = [...new Set(allListings.map(l => (l.material_name || '').trim()).filter(Boolean))].sort();
+        matSelect.innerHTML = `<option value="all">All Crops</option>`;
+        uniqueMats.forEach(m => {
+          const opt = document.createElement("option");
+          opt.value = m.toLowerCase();
+          opt.textContent = m;
+          matSelect.appendChild(opt);
+        });
+        const stillValid = prevMat === 'all' || uniqueMats.some(m => m.toLowerCase() === prevMat);
+        matSelect.value = stillValid ? prevMat : 'all';
+      }
+
+      const searchVal = (document.getElementById("buyer-market-search") ? document.getElementById("buyer-market-search").value.trim().toLowerCase() : "");
+      const selectedMat = matSelect ? matSelect.value : "all";
+
+      let listings = allListings;
+      if (selectedMat !== 'all') {
+        listings = listings.filter(l => (l.material_name || '').trim().toLowerCase() === selectedMat);
+      }
+      if (searchVal) {
+        listings = listings.filter(l =>
           (l.material_name || '').toLowerCase().includes(searchVal) ||
           (l.location_name || '').toLowerCase().includes(searchVal) ||
           (l.farmer_name || '').toLowerCase().includes(searchVal)
@@ -5530,9 +5762,9 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
       if (listings.length === 0) {
         container.innerHTML = `
           <div class="p-6 bg-white rounded-3xl border border-dashed border-slate-300 text-center space-y-2 text-xs text-slate-500 shadow-xs">
-            <div class="text-3xl">🌾</div>
-            <div class="font-bold text-slate-800 text-sm">No Matching Farmer Listings</div>
-            <p>No agricultural residue supplies match your current search filters.</p>
+            <div class="text-3xl">🛒</div>
+            <div class="font-bold text-slate-800 text-sm">No Listings in Market</div>
+            <p>No farmer crop residue listings are available right now.</p>
           </div>
         `;
         return;
@@ -5565,8 +5797,8 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
                 <button onclick="openSupplierDetailsModal(${l.id})" class="px-2.5 py-1 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-lg text-[11px]">
                   Details
                 </button>
-                <button onclick="handleExpressInterest(${l.id})" id="btn-interest-${l.id}" class="px-2.5 py-1 ${hasInterest ? 'bg-slate-100 text-slate-600' : 'bg-harvest-50 hover:bg-harvest-100 text-harvest-700'} font-bold rounded-lg text-[11px] border border-harvest-200">
-                  ${hasInterest ? '✓ Interested' : 'Express Interest'}
+                <button onclick="handleExpressInterest(${l.id})" id="market-btn-interest-${l.id}" data-interest-btn="${l.id}" class="px-2.5 py-1 ${hasInterest ? 'bg-emerald-100 text-emerald-800 border-emerald-200' : 'bg-harvest-50 hover:bg-harvest-100 text-harvest-700 border-harvest-200'} font-bold rounded-lg text-[11px] border">
+                  ${hasInterest ? '✓ Offer Sent' : 'Express Interest'}
                 </button>
                 <button onclick="addFarmerToAllocation(${l.id})" class="px-3 py-1 ${isAdded ? 'bg-emerald-600 text-white' : 'bg-agri-700 hover:bg-agri-800 text-white'} font-bold rounded-lg text-[11px] shadow-xs active:scale-95 transition">
                   ${isAdded ? '✓ Added' : '+ Add to Order'}
@@ -5577,6 +5809,7 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
         `;
       });
     }
+    window.renderBuyerMarket = renderBuyerMarket;
 
     function openSupplierDetailsModal(id) {
       const l = store.listings.find(x => x.id === id);
@@ -5702,12 +5935,11 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
 
       persist();
 
-      const btn = document.getElementById("btn-interest-" + listingId);
-      if (btn) {
+      document.querySelectorAll(`[data-interest-btn="${listingId}"], #btn-interest-${listingId}, #market-btn-interest-${listingId}`).forEach(btn => {
         btn.textContent = "✓ Offer Sent";
-        btn.classList.remove("bg-harvest-50", "text-harvest-700");
+        btn.classList.remove("bg-harvest-50", "text-harvest-700", "border-harvest-200");
         btn.classList.add("bg-emerald-100", "text-emerald-800", "border-emerald-200");
-      }
+      });
 
       showToast("✓ Offer Sent to Farmer!", "success");
     }
@@ -5747,6 +5979,7 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
 
       openOrderBuilderModal();
       if (currentBuyerTab === 'suppliers') renderBuyerSuppliers();
+      if (currentBuyerTab === 'market') renderBuyerMarket();
     }
     window.addFarmerToAllocation = addFarmerToAllocation;
 
@@ -5754,6 +5987,7 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
       buyerAllocation.contributions = buyerAllocation.contributions.filter(c => c.listing_id !== listingId);
       renderOrderBuilderModalContent();
       if (currentBuyerTab === 'suppliers') renderBuyerSuppliers();
+      if (currentBuyerTab === 'market') renderBuyerMarket();
     }
     window.removeFarmerFromAllocation = removeFarmerFromAllocation;
 
@@ -5776,6 +6010,7 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
       buyerAllocation.contributions = [];
       renderOrderBuilderModalContent();
       if (currentBuyerTab === 'suppliers') renderBuyerSuppliers();
+      if (currentBuyerTab === 'market') renderBuyerMarket();
     }
     window.clearBuyerAllocation = clearBuyerAllocation;
 
@@ -6086,11 +6321,11 @@ Individual dispatch requests sent to farmers.`);
         const items = o.items || [];
         const isCompleted = o.status === 'completed';
         const isTransitOrDelivered = o.status === 'in_transit' || o.status === 'delivered';
-        const isCancellable = o.status === 'placed' || o.status === 'awaiting_confirmation';
+        const isCancellable = o.status === 'placed' || o.status === 'awaiting_confirmation' || o.status === 'offer_sent';
 
         const statusLabel = 
           o.status === 'placed' ? 'Order Placed' :
-          o.status === 'awaiting_confirmation' ? 'Awaiting Farmer' :
+          (o.status === 'awaiting_confirmation' || o.status === 'offer_sent') ? 'Awaiting Farmer' :
           o.status === 'confirmed' ? 'Confirmed' :
           o.status === 'pickup_scheduled' ? 'Pickup Scheduled' :
           o.status === 'in_transit' ? 'In Transit' :
