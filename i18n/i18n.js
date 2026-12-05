@@ -25,7 +25,7 @@
       return dictionaries[lang];
     }
     try {
-      const resp = await fetch(`i18n/${lang}.json?v=3`);
+      const resp = await fetch(`i18n/${lang}.json?v=4`);
       if (resp.ok) {
         dictionaries[lang] = await resp.json();
         return dictionaries[lang];
@@ -53,6 +53,10 @@
   // Dynamic token replacements for mixed-data strings (numbers/units/labels)
   const DYNAMIC_TOKENS = {
     hi: [
+      [/\bPayment History & Receipts\b/g, "भुगतान इतिहास और रसीदें"],
+      [/\bRecorded Invoices\b/g, "दर्ज किए गए चालान"],
+      [/\bFactory \/ Plant Address\b/g, "फैक्ट्री / प्लांट का पता"],
+      [/\bPlant:/g, "प्लांट:"],
       [/\bProfile ID:/g, "प्रोफ़ाइल आईडी:"],
       [/\bAvailable:/g, "उपलब्ध:"],
       [/\bRate:/g, "दर:"],
@@ -73,6 +77,8 @@
       [/\bUsers\b/g, "उपयोगकर्ता"],
       [/\bOpen\b/g, "खुला"],
       [/\bNew\b/g, "नया"],
+      [/\/T\b/g, "/टन"],
+      [/(\d+(?:\.\d+)?)\s*T\b/g, "$1 टन"],
       [/\btonnes\b/gi, "टन"],
       [/\bTonne\b/g, "टन"],
       [/\bTonnes\b/g, "टन"],
@@ -91,6 +97,10 @@
       [/\bMatch\b/g, "मैच"]
     ],
     gu: [
+      [/\bPayment History & Receipts\b/g, "ચુકવણી ઇતિહાસ અને રસીદો"],
+      [/\bRecorded Invoices\b/g, "નોંધાયેલા બિલ"],
+      [/\bFactory \/ Plant Address\b/g, "ફેક્ટરી / પ્લાન્ટનું સરનામું"],
+      [/\bPlant:/g, "પ્લાન્ટ:"],
       [/\bProfile ID:/g, "પ્રોફાઇલ આઈડી:"],
       [/\bAvailable:/g, "ઉપલબ્ધ:"],
       [/\bRate:/g, "ભાવ:"],
@@ -111,6 +121,8 @@
       [/\bUsers\b/g, "વપરાશકર્તાઓ"],
       [/\bOpen\b/g, "ખુલ્લું"],
       [/\bNew\b/g, "નવું"],
+      [/\/T\b/g, "/ટન"],
+      [/(\d+(?:\.\d+)?)\s*T\b/g, "$1 ટન"],
       [/\btonnes\b/gi, "ટન"],
       [/\bTonne\b/g, "ટન"],
       [/\bTonnes\b/g, "ટન"],
