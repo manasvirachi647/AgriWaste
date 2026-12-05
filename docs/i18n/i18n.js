@@ -25,7 +25,7 @@
       return dictionaries[lang];
     }
     try {
-      const resp = await fetch(`i18n/${lang}.json?v=5`);
+      const resp = await fetch(`i18n/${lang}.json?v=6`);
       if (resp.ok) {
         dictionaries[lang] = await resp.json();
         return dictionaries[lang];
@@ -57,6 +57,14 @@
       [/\bRecorded Invoices\b/g, "दर्ज किए गए चालान"],
       [/\bFactory \/ Plant Address\b/g, "फैक्ट्री / प्लांट का पता"],
       [/\bPlant:/g, "प्लांट:"],
+      [/\bDemand:/g, "मांग:"],
+      [/\bRequired Date:/g, "आवश्यक तिथि:"],
+      [/\bQuality Specs:/g, "गुणवत्ता विवरण:"],
+      [/\bDelivery:/g, "डिलीवरी:"],
+      [/\bRequirement\b/g, "आवश्यकता"],
+      [/\bRem:/g, "शेष:"],
+      [/\bOPEN\b/g, "खुला"],
+      [/\bavailable\b/g, "उपलब्ध"],
       [/\bProfile ID:/g, "प्रोफ़ाइल आईडी:"],
       [/\bAvailable:/g, "उपलब्ध:"],
       [/\bRate:/g, "दर:"],
@@ -101,6 +109,14 @@
       [/\bRecorded Invoices\b/g, "નોંધાયેલા બિલ"],
       [/\bFactory \/ Plant Address\b/g, "ફેક્ટરી / પ્લાન્ટનું સરનામું"],
       [/\bPlant:/g, "પ્લાન્ટ:"],
+      [/\bDemand:/g, "માંગ:"],
+      [/\bRequired Date:/g, "જરૂરી તારીખ:"],
+      [/\bQuality Specs:/g, "ગુણવત્તા વિગતો:"],
+      [/\bDelivery:/g, "ડિલિવરી:"],
+      [/\bRequirement\b/g, "જરૂરિયાત"],
+      [/\bRem:/g, "બાકી:"],
+      [/\bOPEN\b/g, "ખુલ્લું"],
+      [/\bavailable\b/g, "ઉપલબ્ધ"],
       [/\bProfile ID:/g, "પ્રોફાઇલ આઈડી:"],
       [/\bAvailable:/g, "ઉપલબ્ધ:"],
       [/\bRate:/g, "ભાવ:"],
