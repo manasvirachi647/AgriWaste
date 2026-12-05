@@ -142,7 +142,7 @@
     "Select Taluka / Area": "तालुका / क्षेत्र चुनें",
     "-- Select Taluka / Area --": "-- तालुका / क्षेत्र चुनें --",
     "Or Specific Village / Farm Address": "या विशिष्ट गांव / खेत का पता",
-    "Village, Taluka (e.g. Sanand)": "गांव, तालुका (उदा. साणंद)",
+    "Village, Taluka (e.g. Sanand)": "गाँव, तालुका (उदा. साणंद)",
     "Other Village / Area...": "अन्य गांव / क्षेत्र...",
     "🏭 Industry Details": "🏭 उद्योग विवरण",
     "Select Existing Industry / Factory": "मौजूदा उद्योग / फैक्ट्री चुनें",
@@ -401,7 +401,7 @@
     "Dry covered shed": "सूखा ढका हुआ शेड",
     "Open field": "खुला खेत",
     "Baled & stacked": "गट्ठर बनाकर रखा गया",
-    "Fresh harvest": "ताजा फसल",
+    "Fresh harvest": "ताज़ी फसल",
     "Available": "उपलब्ध",
     "Pending": "लंबित",
     "Payment:": "भुगतान:",
@@ -431,6 +431,13 @@
     "Type a message...": "संदेश लिखें...",
     "Send": "भेजें",
     "⚠️ Issue": "⚠️ समस्या",
-    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "यह ऑर्डर पूर्ण/रद्द हो चुका है। चैट लेन-देन इतिहास के रूप में सुरक्षित है।"
+    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "यह ऑर्डर पूर्ण/रद्द हो चुका है। चैट लेन-देन इतिहास के रूप में सुरक्षित है।",
+    "Best Matched Buyers": "सर्वश्रेष्ठ मेल खाने वाले खरीदार",
+    "+ Post New": "+ नया पोस्ट करें",
+    "Medium (14%)": "मध्यम (14%)",
+    "Dry (< 12%)": "सूखा (< 12%)",
+    "e.g. 5.0": "उदा. 5.0",
+    "e.g. 2400": "उदा. 2400",
+    "e.g. Anand, Gujarat": "उदा. आनंद, गुजरात"
   }
 }

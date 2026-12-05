@@ -431,6 +431,13 @@
     "Type a message...": "Type a message...",
     "Send": "Send",
     "⚠️ Issue": "⚠️ Issue",
-    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "This order is completed/cancelled. Chat is retained as read-only transaction history."
+    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "This order is completed/cancelled. Chat is retained as read-only transaction history.",
+    "Best Matched Buyers": "Best Matched Buyers",
+    "+ Post New": "+ Post New",
+    "Medium (14%)": "Medium (14%)",
+    "Dry (< 12%)": "Dry (< 12%)",
+    "e.g. 5.0": "e.g. 5.0",
+    "e.g. 2400": "e.g. 2400",
+    "e.g. Anand, Gujarat": "e.g. Anand, Gujarat"
   }
 }

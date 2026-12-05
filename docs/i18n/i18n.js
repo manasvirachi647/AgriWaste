@@ -25,7 +25,7 @@
       return dictionaries[lang];
     }
     try {
-      const resp = await fetch(`i18n/${lang}.json?v=6`);
+      const resp = await fetch(`i18n/${lang}.json?v=7`);
       if (resp.ok) {
         dictionaries[lang] = await resp.json();
         return dictionaries[lang];
@@ -63,13 +63,16 @@
       [/\bDelivery:/g, "डिलीवरी:"],
       [/\bRequirement\b/g, "आवश्यकता"],
       [/\bRem:/g, "शेष:"],
-      [/\bOPEN\b/g, "खुला"],
+      [/\bopen\b/gi, "खुला"],
       [/\bavailable\b/g, "उपलब्ध"],
       [/\bProfile ID:/g, "प्रोफ़ाइल आईडी:"],
       [/\bAvailable:/g, "उपलब्ध:"],
       [/\bRate:/g, "दर:"],
       [/\bNeed:/g, "आवश्यकता:"],
       [/\bMax:/g, "अधिकतम:"],
+      [/\bMax\b/g, "अधिकतम"],
+      [/\bvs\b/g, "बनाम"],
+      [/\be\.g\.\s*/gi, "उदा. "],
       [/\bStock:/g, "स्टॉक:"],
       [/\bStorage:/g, "भंडारण:"],
       [/\bMoisture:/g, "नमी:"],
@@ -115,13 +118,16 @@
       [/\bDelivery:/g, "ડિલિવરી:"],
       [/\bRequirement\b/g, "જરૂરિયાત"],
       [/\bRem:/g, "બાકી:"],
-      [/\bOPEN\b/g, "ખુલ્લું"],
+      [/\bopen\b/gi, "ખુલ્લું"],
       [/\bavailable\b/g, "ઉપલબ્ધ"],
       [/\bProfile ID:/g, "પ્રોફાઇલ આઈડી:"],
       [/\bAvailable:/g, "ઉપલબ્ધ:"],
       [/\bRate:/g, "ભાવ:"],
       [/\bNeed:/g, "જરૂરિયાત:"],
       [/\bMax:/g, "મહત્તમ:"],
+      [/\bMax\b/g, "મહત્તમ"],
+      [/\bvs\b/g, "વિ."],
+      [/\be\.g\.\s*/gi, "દા.ત. "],
       [/\bStock:/g, "સ્ટોક:"],
       [/\bStorage:/g, "સંગ્રહ:"],
       [/\bMoisture:/g, "ભેજ:"],
