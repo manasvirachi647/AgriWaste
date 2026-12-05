@@ -25,7 +25,7 @@
       return dictionaries[lang];
     }
     try {
-      const resp = await fetch(`i18n/${lang}.json?v=4`);
+      const resp = await fetch(`i18n/${lang}.json?v=5`);
       if (resp.ok) {
         dictionaries[lang] = await resp.json();
         return dictionaries[lang];
