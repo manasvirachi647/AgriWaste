@@ -401,7 +401,7 @@
     "Dry covered shed": "સૂકો ઢાંકેલો શેડ",
     "Open field": "ખુલ્લું ખેતર",
     "Baled & stacked": "ગાંસડી બાંધીને રાખેલ",
-    "Fresh harvest": "તાજો પાક",
+    "Fresh harvest": "તાજી લણણી",
     "Available": "ઉપલબ્ધ",
     "Pending": "બાકી",
     "Payment:": "ચુકવણી:",
@@ -431,6 +431,13 @@
     "Type a message...": "સંદેશ લખો...",
     "Send": "મોકલો",
     "⚠️ Issue": "⚠️ સમસ્યા",
-    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "આ ઓર્ડર પૂર્ણ/રદ થયેલ છે. ચેટ ઇતિહાસ તરીકે સુરક્ષિત છે."
+    "This order is completed/cancelled. Chat is retained as read-only transaction history.": "આ ઓર્ડર પૂર્ણ/રદ થયેલ છે. ચેટ ઇતિહાસ તરીકે સુરક્ષિત છે.",
+    "Best Matched Buyers": "શ્રેષ્ઠ મેળ ખાતા ખરીદદારો",
+    "+ Post New": "+ નવું પોસ્ટ કરો",
+    "Medium (14%)": "મધ્યમ (14%)",
+    "Dry (< 12%)": "સૂકું (< 12%)",
+    "e.g. 5.0": "દા.ત. 5.0",
+    "e.g. 2400": "દા.ત. 2400",
+    "e.g. Anand, Gujarat": "દા.ત. આણંદ, ગુજરાત"
   }
 }
