@@ -4,6 +4,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.core.config import settings
 from app.database import Base, engine
+from app.migrations import run_safe_migrations
 import app.models  # Ensures all models are registered in SQLAlchemy metadata
 from app.routers import (
     auth,
@@ -13,6 +14,7 @@ from app.routers import (
     orders,
     transport,
     fleet,
+    chat,
     issues,
     admin,
 )
@@ -20,8 +22,9 @@ from app.routers import (
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Automatically create tables in development if they don't exist
+    # Automatically create tables in development if they don't exist and apply safe column migrations
     Base.metadata.create_all(bind=engine)
+    run_safe_migrations(engine)
     yield
 
 
@@ -74,5 +77,6 @@ app.include_router(matches.router, prefix=settings.API_V1_STR)
 app.include_router(orders.router, prefix=settings.API_V1_STR)
 app.include_router(transport.router, prefix=settings.API_V1_STR)
 app.include_router(fleet.router, prefix=settings.API_V1_STR)
+app.include_router(chat.router, prefix=settings.API_V1_STR)
 app.include_router(issues.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)

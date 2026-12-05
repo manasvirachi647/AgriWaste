@@ -202,6 +202,9 @@ def transition_order_status(
 
     db.commit()
     db.refresh(order)
+    if target_status in (OrderStatus.COMPLETED, OrderStatus.CANCELLED):
+        from app.services.chat_service import ensure_order_chat_room
+        ensure_order_chat_room(db, order)
     return order
 
 
@@ -285,6 +288,8 @@ def create_direct_buyer_offer(
 
     db.commit()
     db.refresh(order)
+    from app.services.chat_service import ensure_order_chat_room
+    ensure_order_chat_room(db, order)
     return order
 
 
@@ -371,6 +376,8 @@ def accept_buyer_offer(
 
     db.commit()
     db.refresh(order)
+    from app.services.chat_service import ensure_order_chat_room
+    ensure_order_chat_room(db, order)
     return order
 
 

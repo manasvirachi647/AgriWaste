@@ -1,0 +1,42 @@
+"""
+Idempotent database schema migration helper for AgriWaste Exchange.
+Safely adds missing columns to existing tables without dropping or altering existing user data.
+"""
+from sqlalchemy import text
+from sqlalchemy.engine import Engine
+
+
+COLUMN_MIGRATIONS = [
+    ("users", "preferred_language", "VARCHAR(10) NOT NULL DEFAULT 'en'"),
+    ("orders", "listing_id", "INTEGER"),
+    ("orders", "farmer_id", "INTEGER"),
+    ("orders", "offer_price_per_ton", "FLOAT"),
+    ("orders", "cancellation_reason", "TEXT"),
+    ("orders", "cancellation_actor_id", "INTEGER"),
+    ("orders", "cancelled_at", "DATETIME"),
+    ("orders", "dispute_reason", "TEXT"),
+]
+
+
+def run_safe_migrations(engine: Engine) -> None:
+    """Inspect existing SQLite/SQL tables and add missing columns safely."""
+    dialect = engine.dialect.name
+    with engine.begin() as conn:
+        for table_name, col_name, col_def in COLUMN_MIGRATIONS:
+            if dialect == "sqlite":
+                table_exists = conn.execute(
+                    text("SELECT name FROM sqlite_master WHERE type='table' AND name=:t"),
+                    {"t": table_name},
+                ).fetchone()
+                if not table_exists:
+                    continue
+                cols = [
+                    row[1]
+                    for row in conn.execute(text(f"PRAGMA table_info({table_name})")).fetchall()
+                ]
+                if col_name not in cols:
+                    conn.execute(text(f"ALTER TABLE {table_name} ADD COLUMN {col_name} {col_def}"))
+            else:
+                conn.execute(
+                    text(f"ALTER TABLE {table_name} ADD COLUMN IF NOT EXISTS {col_name} {col_def}")
+                )

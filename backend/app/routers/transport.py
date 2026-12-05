@@ -144,6 +144,9 @@ def accept_transport_job(
 
     db.commit()
     db.refresh(job)
+    if order:
+        from app.services.chat_service import ensure_order_chat_room
+        ensure_order_chat_room(db, order)
     return job
 
 
@@ -174,6 +177,10 @@ def reject_transport_job(
 
     db.commit()
     db.refresh(job)
+    order = db.query(Order).filter(Order.id == job.order_id).first()
+    if order:
+        from app.services.chat_service import ensure_order_chat_room
+        ensure_order_chat_room(db, order)
     return job
 
 

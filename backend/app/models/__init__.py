@@ -6,6 +6,15 @@ from app.models.match import Match
 from app.models.order import Order, OrderItem, OrderStatus, OrderStatusHistory
 from app.models.transport import TransportJob, TransportStatus
 from app.models.issue import IssueReport, IssueCategory, IssueStatus
+from app.models.chat import (
+    ChatRoom,
+    ChatParticipant,
+    ChatMessage,
+    ChatMessageType,
+    ChatDeliveryStatus,
+    MessageTranslation,
+    ChatReport,
+)
 
 __all__ = [
     "User",
@@ -30,4 +39,11 @@ __all__ = [
     "IssueReport",
     "IssueCategory",
     "IssueStatus",
+    "ChatRoom",
+    "ChatParticipant",
+    "ChatMessage",
+    "ChatMessageType",
+    "ChatDeliveryStatus",
+    "MessageTranslation",
+    "ChatReport",
 ]
