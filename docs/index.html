@@ -14,7 +14,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Modular i18n Localization (English, Gujarati, Hindi) -->
-  <script src="i18n/i18n.js?v=7"></script>
+  <script src="i18n/i18n.js?v=8"></script>
+  <!-- Leaflet Map (OpenStreetMap fallback when Google Maps key is unset) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -157,6 +160,10 @@
         <button onclick="handleFarmerDrawerNav('help')" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-slate-800 hover:bg-agri-50 hover:text-agri-700 transition">
           <span class="text-base">❓</span>
           <span data-i18n="farmer.menu.help">Help &amp; Support</span>
+        </button>
+        <button onclick="if(typeof closeAppDrawer==='function') closeAppDrawer(); openFarmerVoiceModal();" class="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-emerald-800 bg-emerald-50/70 hover:bg-emerald-100 transition">
+          <span class="text-base">🎙️</span>
+          <span>Voice Assistant</span>
         </button>
       </div>
 
@@ -530,6 +537,12 @@
           <button onclick="openAddResidueModal()" class="w-full py-3.5 px-4 bg-agri-700 hover:bg-agri-800 text-white rounded-2xl font-black text-xs shadow-md hover:shadow-lg flex items-center justify-center gap-2 transition active:scale-98">
             <span class="text-base">➕</span>
             <span>+ Add Agricultural Waste Listing</span>
+          </button>
+
+          <!-- PHASE 3: AI VOICE ASSISTANT ENTRY POINT -->
+          <button onclick="openFarmerVoiceModal()" class="w-full py-3 px-4 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-2xl font-black text-xs shadow-xs flex items-center justify-center gap-2 transition active:scale-98">
+            <span class="text-base">🎙️</span>
+            <span>Voice Assistant (Speak in Hindi / Gujarati)</span>
           </button>
 
           <!-- RECENT ORDERS SNAPSHOT -->
@@ -1907,6 +1920,98 @@
           Publish Residue Listing
         </button>
       </form>
+    </div>
+  </div>
+
+  <!-- MODAL: PHASE 3 FARMER AI VOICE ASSISTANT -->
+  <div id="farmer-voice-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+        <div>
+          <h3 class="font-black text-sm text-slate-900">🎙️ Farmer Voice Assistant</h3>
+          <p class="text-[10px] text-slate-500">Speak naturally in Gujarati, Hindi, or English</p>
+        </div>
+        <button onclick="closeFarmerVoiceModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 bg-slate-50 p-2 rounded-xl border border-slate-200 text-xs">
+        <span class="font-bold text-slate-700">Voice Language</span>
+        <select id="voice-lang-select" class="px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white font-bold text-slate-800 text-xs">
+          <option value="gu">ગુજરાતી (Gujarati)</option>
+          <option value="hi">हिन्दी (Hindi)</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+
+      <div class="flex flex-col items-center py-3 space-y-2 bg-emerald-50/50 rounded-2xl border border-emerald-100">
+        <button id="voice-mic-btn" type="button" onclick="toggleFarmerVoiceRecording()" class="w-16 h-16 rounded-full bg-agri-700 hover:bg-agri-800 text-white text-2xl shadow-lg flex items-center justify-center transition active:scale-95">
+          🎙️
+        </button>
+        <div id="voice-status-text" class="text-[11px] font-bold text-slate-600 text-center px-3">Tap microphone to speak or type below</div>
+        <button id="voice-stop-btn" type="button" onclick="stopFarmerVoiceRecording()" class="hidden px-3 py-1 bg-red-600 text-white rounded-lg text-[11px] font-bold">Stop Recording</button>
+      </div>
+
+      <div class="space-y-1.5 text-xs">
+        <label class="block font-bold text-slate-700">Recognized Speech / Message</label>
+        <div class="flex gap-2">
+          <input type="text" id="voice-transcript-input" placeholder="e.g. મારી પાસે 5 ટન ઘઉંનો ભૂસો છે..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs font-medium" />
+          <button type="button" onclick="submitFarmerVoiceTranscript()" class="px-3.5 py-2 bg-agri-700 hover:bg-agri-800 text-white rounded-xl font-black text-xs">Send</button>
+        </div>
+      </div>
+
+      <div id="voice-reply-box" class="hidden p-3 bg-slate-50 rounded-2xl border border-slate-200 space-y-2 text-xs">
+        <div class="flex justify-between items-center">
+          <span class="text-[10px] font-black uppercase text-agri-700">Assistant Response</span>
+          <button type="button" onclick="replayFarmerVoiceReply()" class="text-[10px] font-bold px-2 py-0.5 bg-white border border-slate-200 rounded-lg text-slate-700">🔊 Listen</button>
+        </div>
+        <p id="voice-reply-text" class="text-slate-800 font-medium leading-relaxed"></p>
+        <div id="voice-nav-action" class="hidden pt-1">
+          <button id="voice-nav-btn" type="button" class="px-3 py-1.5 bg-agri-100 text-agri-800 rounded-lg text-[11px] font-black">Open Section &rarr;</button>
+        </div>
+      </div>
+
+      <div id="voice-confirm-box" class="hidden p-3 bg-amber-50 rounded-2xl border border-amber-200 space-y-2 text-xs">
+        <div class="text-[11px] font-black text-amber-900">Confirm Action Details</div>
+        <div id="voice-confirm-summary" class="text-[11px] text-slate-700 space-y-1 font-medium"></div>
+        <div class="flex gap-2 pt-1">
+          <button type="button" onclick="confirmFarmerVoiceAction(true)" class="flex-1 py-2 bg-agri-700 hover:bg-agri-800 text-white rounded-xl font-black text-xs">Confirm &amp; Publish</button>
+          <button type="button" onclick="confirmFarmerVoiceAction(false)" class="px-4 py-2 bg-white border border-slate-300 text-slate-700 rounded-xl font-bold text-xs">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHASE 4 LIVE GPS TRACKING MAP -->
+  <div id="live-tracking-map-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 space-y-3 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+        <div>
+          <h3 id="live-map-title" class="font-black text-sm text-slate-900">🗺️ Live Shipment GPS Tracking</h3>
+          <p id="live-map-subtitle" class="text-[10px] text-slate-500">Connecting to transporter location feed...</p>
+        </div>
+        <button onclick="closeOrderLiveMap()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
+      </div>
+
+      <div id="live-map-stale-banner" class="hidden p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[11px] font-bold text-amber-900"></div>
+
+      <div id="live-map-canvas" class="w-full h-64 rounded-2xl border border-slate-200 bg-slate-100 overflow-hidden relative z-0"></div>
+
+      <div class="grid grid-cols-2 gap-2 text-[11px]">
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Driver &amp; Vehicle</div>
+          <div id="live-map-driver" class="font-black text-slate-800 mt-0.5">--</div>
+        </div>
+        <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100">
+          <div class="text-[9px] text-slate-400 font-bold uppercase">Trip Status &amp; ETA</div>
+          <div id="live-map-eta" class="font-black text-agri-700 mt-0.5">--</div>
+        </div>
+      </div>
+
+      <div class="p-2.5 bg-slate-50 rounded-xl border border-slate-100 text-[10px] text-slate-600 space-y-1">
+        <div>📍 <b>Pickup:</b> <span id="live-map-pickup">--</span></div>
+        <div>🏭 <b>Destination:</b> <span id="live-map-delivery">--</span></div>
+        <div>🕒 <b>Last GPS Update:</b> <span id="live-map-updated">--</span></div>
+      </div>
     </div>
   </div>
 
@@ -4846,6 +4951,11 @@
               <div>📍 <b>Pickup Farm:</b> ${o.collection_location || 'Sanand Farm, Ahmedabad'}</div>
               <div>🏭 <b>Delivery Destination:</b> ${o.delivery_address}</div>
             </div>
+
+            <button onclick="openOrderLiveMap(${o.id})" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl text-xs shadow-xs flex items-center justify-center gap-1.5 transition active:scale-95">
+              <span>🗺️</span>
+              <span>View Live GPS Map &amp; Route</span>
+            </button>
           </div>
         `;
       });
@@ -6477,6 +6587,9 @@ Individual dispatch requests sent to farmers.`);
                 <button onclick="openOrderTrackingModal(${orderId})" class="px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-[11px]">
                   Track Order ➔
                 </button>
+                <button onclick="openOrderLiveMap(${orderId})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-[11px]">
+                  🗺️ Live Map
+                </button>
                 ${isTransitOrDelivered ? `
                   <button onclick="handleBuyerConfirmDelivery(${orderId})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[11px] shadow-xs">
                     Confirm Delivery
@@ -7315,6 +7428,26 @@ Individual dispatch requests sent to farmers.`);
             </div>
 
             <div class="pt-1 space-y-2">
+              <div class="flex flex-wrap gap-1.5">
+                ${(job.status === 'accepted' || job.status === 'picked_up' || job.status === 'in_transit') ? `
+                  ${!job.tracking_active ? `
+                    <button onclick="startAggregatorLiveGps(${job.id}, ${job.order_id})" class="flex-1 py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                      <span>📡</span> Start Live GPS
+                    </button>
+                  ` : job.tracking_paused ? `
+                    <button onclick="resumeAggregatorLiveGps(${job.id}, ${job.order_id})" class="flex-1 py-2 px-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                      <span>▶️</span> Resume GPS
+                    </button>
+                  ` : `
+                    <button onclick="pauseAggregatorLiveGps(${job.id})" class="flex-1 py-2 px-2.5 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                      <span>⏸️</span> Pause GPS
+                    </button>
+                  `}
+                ` : ''}
+                <button onclick="openOrderLiveMap(${job.order_id})" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                  <span>🗺️</span> Live Map
+                </button>
+              </div>
               <button onclick="openOrderChatModal(${job.order_id})" class="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
                 <span>💬</span> <span data-i18n="chat.button">Order Chat (Farmer &amp; Buyer)</span>
               </button>
@@ -9603,6 +9736,416 @@ Individual dispatch requests sent to farmers.`);
       }
     }
     window.handleReportChatMsg = handleReportChatMsg;
+
+    // =========================================================================
+    // PHASE 3: FARMER AI VOICE ASSISTANT (STT + NLU + CONFIRMATION + TTS)
+    // =========================================================================
+    let voiceRecognition = null;
+    let isVoiceRecording = false;
+    let activeVoiceDraftId = null;
+    let activeVoiceActionId = null;
+    let lastVoiceReplyText = "";
+    let lastVoiceReplyLang = "gu";
+
+    function openFarmerVoiceModal() {
+      const modal = document.getElementById("farmer-voice-modal");
+      if (!modal) return;
+      const langSel = document.getElementById("voice-lang-select");
+      const prefLang = (window.AgriI18n && window.AgriI18n.getLanguage()) || (currentUser && currentUser.preferred_language) || "gu";
+      if (langSel && ["gu", "hi", "en"].includes(prefLang)) langSel.value = prefLang;
+
+      activeVoiceDraftId = null;
+      activeVoiceActionId = null;
+      document.getElementById("voice-transcript-input").value = "";
+      document.getElementById("voice-reply-box").classList.add("hidden");
+      document.getElementById("voice-confirm-box").classList.add("hidden");
+      document.getElementById("voice-status-text").textContent = "Tap microphone to speak or type below";
+      modal.classList.remove("hidden");
+    }
+    window.openFarmerVoiceModal = openFarmerVoiceModal;
+
+    function closeFarmerVoiceModal() {
+      stopFarmerVoiceRecording();
+      if (window.speechSynthesis) window.speechSynthesis.cancel();
+      const modal = document.getElementById("farmer-voice-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+    window.closeFarmerVoiceModal = closeFarmerVoiceModal;
+
+    function toggleFarmerVoiceRecording() {
+      if (isVoiceRecording) {
+        stopFarmerVoiceRecording();
+        return;
+      }
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        document.getElementById("voice-status-text").textContent = "Speech recognition is unavailable in this browser. Please type your message below.";
+        return;
+      }
+      const langCode = document.getElementById("voice-lang-select").value || "gu";
+      const bcp47 = langCode === "hi" ? "hi-IN" : langCode === "gu" ? "gu-IN" : "en-IN";
+
+      voiceRecognition = new SpeechRec();
+      voiceRecognition.lang = bcp47;
+      voiceRecognition.interimResults = true;
+      voiceRecognition.continuous = false;
+
+      voiceRecognition.onstart = () => {
+        isVoiceRecording = true;
+        document.getElementById("voice-mic-btn").classList.add("ring-4", "ring-red-400", "bg-red-600", "animate-pulse");
+        document.getElementById("voice-stop-btn").classList.remove("hidden");
+        document.getElementById("voice-status-text").textContent = "Listening... Speak clearly now";
+      };
+
+      voiceRecognition.onresult = (event) => {
+        let finalTranscript = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          finalTranscript += event.results[i][0].transcript;
+        }
+        document.getElementById("voice-transcript-input").value = finalTranscript.trim();
+        if (event.results[event.results.length - 1].isFinal) {
+          stopFarmerVoiceRecording();
+          submitFarmerVoiceTranscript();
+        }
+      };
+
+      voiceRecognition.onerror = (event) => {
+        stopFarmerVoiceRecording();
+        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+          document.getElementById("voice-status-text").textContent = "Microphone permission denied. Please allow microphone access or type your message below.";
+        } else if (event.error === "no-speech") {
+          document.getElementById("voice-status-text").textContent = "Could not hear clearly. Please tap the mic and speak again.";
+        } else {
+          document.getElementById("voice-status-text").textContent = `Voice input issue (${event.error}). You can type your request below.`;
+        }
+      };
+
+      voiceRecognition.onend = () => {
+        stopFarmerVoiceRecording();
+      };
+
+      try {
+        voiceRecognition.start();
+      } catch (e) {
+        stopFarmerVoiceRecording();
+        document.getElementById("voice-status-text").textContent = "Unable to start microphone. Please type your request below.";
+      }
+    }
+    window.toggleFarmerVoiceRecording = toggleFarmerVoiceRecording;
+
+    function stopFarmerVoiceRecording() {
+      isVoiceRecording = false;
+      const micBtn = document.getElementById("voice-mic-btn");
+      const stopBtn = document.getElementById("voice-stop-btn");
+      if (micBtn) micBtn.classList.remove("ring-4", "ring-red-400", "bg-red-600", "animate-pulse");
+      if (stopBtn) stopBtn.classList.add("hidden");
+      if (voiceRecognition) {
+        try { voiceRecognition.stop(); } catch (e) {}
+      }
+    }
+    window.stopFarmerVoiceRecording = stopFarmerVoiceRecording;
+
+    function speakFarmerVoiceReply(text, langCode) {
+      lastVoiceReplyText = text;
+      lastVoiceReplyLang = langCode;
+      if (!window.speechSynthesis || !text) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = langCode === "hi" ? "hi-IN" : langCode === "gu" ? "gu-IN" : "en-IN";
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function replayFarmerVoiceReply() {
+      speakFarmerVoiceReply(lastVoiceReplyText, lastVoiceReplyLang);
+    }
+    window.replayFarmerVoiceReply = replayFarmerVoiceReply;
+
+    async function submitFarmerVoiceTranscript() {
+      const inputEl = document.getElementById("voice-transcript-input");
+      const transcript = (inputEl.value || "").trim();
+      if (!transcript) {
+        document.getElementById("voice-status-text").textContent = "Please speak or enter a message first.";
+        return;
+      }
+      const lang = document.getElementById("voice-lang-select").value || "gu";
+
+      if (!isBackendLive || !authToken) {
+        document.getElementById("voice-reply-box").classList.remove("hidden");
+        document.getElementById("voice-reply-text").textContent = "Voice Assistant requires connection to the live backend API server.";
+        return;
+      }
+
+      document.getElementById("voice-status-text").textContent = "Understanding your request...";
+      try {
+        const res = await apiRequest("/voice/interpret", "POST", {
+          transcript,
+          language: lang,
+          draft_action_id: activeVoiceDraftId
+        });
+
+        document.getElementById("voice-status-text").textContent = "Response ready";
+        document.getElementById("voice-reply-box").classList.remove("hidden");
+        document.getElementById("voice-reply-text").textContent = res.assistant_reply;
+        speakFarmerVoiceReply(res.assistant_reply, res.language || lang);
+
+        const navDiv = document.getElementById("voice-nav-action");
+        const navBtn = document.getElementById("voice-nav-btn");
+        if (res.data && res.data.nav_target) {
+          navDiv.classList.remove("hidden");
+          navBtn.onclick = () => {
+            closeFarmerVoiceModal();
+            switchFarmerSubTab(res.data.nav_target);
+          };
+        } else {
+          navDiv.classList.add("hidden");
+        }
+
+        const confirmBox = document.getElementById("voice-confirm-box");
+        if (res.status === "needs_info") {
+          activeVoiceDraftId = res.action_id;
+          confirmBox.classList.add("hidden");
+          inputEl.value = "";
+        } else if (res.status === "pending_confirmation" && res.requires_confirmation) {
+          activeVoiceActionId = res.action_id;
+          activeVoiceDraftId = null;
+          const p = res.extracted_payload || {};
+          const summaryEl = document.getElementById("voice-confirm-summary");
+          if (res.intent === "create_listing") {
+            summaryEl.innerHTML = `
+              <div><b>Material:</b> ${p.material_type || '--'}</div>
+              <div><b>Quantity:</b> ${p.quantity || '--'} Tonnes</div>
+              <div><b>Price:</b> ₹${p.price_per_unit || '--'} / Tonne</div>
+              <div><b>Location:</b> ${p.location || '--'}</div>
+            `;
+          } else {
+            summaryEl.innerHTML = `<div><b>Action:</b> ${res.intent}</div><div>${p.description || ''}</div>`;
+          }
+          confirmBox.classList.remove("hidden");
+        } else {
+          activeVoiceDraftId = null;
+          activeVoiceActionId = null;
+          confirmBox.classList.add("hidden");
+        }
+      } catch (err) {
+        document.getElementById("voice-status-text").textContent = `Network or server error: ${err.message}`;
+      }
+    }
+    window.submitFarmerVoiceTranscript = submitFarmerVoiceTranscript;
+
+    async function confirmFarmerVoiceAction(confirmBool) {
+      if (!activeVoiceActionId) return;
+      try {
+        const res = await apiRequest(`/voice/confirm/${activeVoiceActionId}`, "POST", { confirm: !!confirmBool });
+        document.getElementById("voice-confirm-box").classList.add("hidden");
+        document.getElementById("voice-reply-box").classList.remove("hidden");
+        document.getElementById("voice-reply-text").textContent = res.assistant_reply;
+        speakFarmerVoiceReply(res.assistant_reply, res.language || "gu");
+        activeVoiceActionId = null;
+        if (confirmBool && typeof loadFarmerDashboard === "function") {
+          loadFarmerDashboard();
+        }
+      } catch (err) {
+        alert(`Confirmation failed: ${err.message}`);
+      }
+    }
+    window.confirmFarmerVoiceAction = confirmFarmerVoiceAction;
+
+    // =========================================================================
+    // PHASE 4: GOOGLE MAPS & LIVE TRANSPORTER GPS TRACKING
+    // =========================================================================
+    let activeGpsWatchId = null;
+    let activeTrackingJobId = null;
+    let liveMapPollTimer = null;
+    let liveMapWs = null;
+    let leafletMapInstance = null;
+    let leafletMarkers = {};
+
+    function startAggregatorLiveGps(jobId, orderId) {
+      if (!navigator.geolocation) {
+        alert("GPS location is not supported on this device/browser.");
+        return;
+      }
+      if (!confirm("Allow AgriWaste Exchange to share your live truck GPS location for this assigned trip? Tracking stops automatically upon delivery.")) {
+        return;
+      }
+
+      navigator.geolocation.getCurrentPosition(
+        async (pos) => {
+          const { latitude, longitude, accuracy } = pos.coords;
+          try {
+            await apiRequest(`/transport/jobs/${jobId}/tracking/start`, "POST", {
+              location_permission_granted: true,
+              lat: latitude,
+              lng: longitude,
+              accuracy_m: accuracy
+            });
+            activeTrackingJobId = jobId;
+            if (activeGpsWatchId !== null) navigator.geolocation.clearWatch(activeGpsWatchId);
+            activeGpsWatchId = navigator.geolocation.watchPosition(
+              async (wp) => {
+                try {
+                  await apiRequest(`/transport/jobs/${jobId}/tracking/location`, "POST", {
+                    lat: wp.coords.latitude,
+                    lng: wp.coords.longitude,
+                    accuracy_m: wp.coords.accuracy,
+                    speed_mps: wp.coords.speed,
+                    heading: wp.coords.heading
+                  });
+                } catch (e) {
+                  console.warn("GPS upload paused/stopped:", e.message);
+                }
+              },
+              (err) => console.warn("GPS watch error:", err.message),
+              { enableHighAccuracy: true, maximumAge: 5000, timeout: 15000 }
+            );
+            if (typeof showToast === "function") showToast("📡 Live GPS tracking started!", "success");
+            renderAggregatorActiveTrips();
+          } catch (err) {
+            alert(`Could not start live tracking: ${err.message}`);
+          }
+        },
+        (err) => {
+          alert(`Location permission denied or GPS unavailable (${err.message}). Live tracking cannot start without GPS permission.`);
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+    window.startAggregatorLiveGps = startAggregatorLiveGps;
+
+    async function pauseAggregatorLiveGps(jobId) {
+      if (activeGpsWatchId !== null) {
+        navigator.geolocation.clearWatch(activeGpsWatchId);
+        activeGpsWatchId = null;
+      }
+      try {
+        await apiRequest(`/transport/jobs/${jobId}/tracking/pause`, "POST");
+        if (typeof showToast === "function") showToast("⏸️ Live GPS paused.", "info");
+        renderAggregatorActiveTrips();
+      } catch (err) {
+        alert(`Could not pause GPS: ${err.message}`);
+      }
+    }
+    window.pauseAggregatorLiveGps = pauseAggregatorLiveGps;
+
+    async function resumeAggregatorLiveGps(jobId, orderId) {
+      try {
+        await apiRequest(`/transport/jobs/${jobId}/tracking/resume`, "POST");
+        startAggregatorLiveGps(jobId, orderId);
+      } catch (err) {
+        alert(`Could not resume GPS: ${err.message}`);
+      }
+    }
+    window.resumeAggregatorLiveGps = resumeAggregatorLiveGps;
+
+    function _renderTrackingOnMap(state) {
+      document.getElementById("live-map-title").textContent = `🗺️ Order #${state.order_id} Live Tracking`;
+      document.getElementById("live-map-subtitle").textContent = state.tracking_active
+        ? (state.tracking_paused ? "⏸️ Tracking paused by transporter" : "🟢 Live GPS active")
+        : `Trip status: ${state.trip_status}`;
+      document.getElementById("live-map-driver").textContent = `${state.driver_name || 'Assigned Driver'} • ${state.vehicle_number || 'Pending Vehicle'}`;
+      document.getElementById("live-map-eta").textContent = state.remaining_distance_km != null
+        ? `${state.trip_status} • ${state.remaining_distance_km} km (${state.eta_minutes} min)`
+        : state.trip_status;
+      document.getElementById("live-map-pickup").textContent = state.pickup_location || "--";
+      document.getElementById("live-map-delivery").textContent = state.delivery_location || "--";
+      document.getElementById("live-map-updated").textContent = state.last_location_at
+        ? new Date(state.last_location_at).toLocaleString()
+        : "No GPS ping received yet";
+
+      const staleBanner = document.getElementById("live-map-stale-banner");
+      if (state.is_stale && state.stale_message) {
+        staleBanner.textContent = `⚠️ ${state.stale_message}`;
+        staleBanner.classList.remove("hidden");
+      } else {
+        staleBanner.classList.add("hidden");
+      }
+
+      const mapEl = document.getElementById("live-map-canvas");
+      const lat = state.current_lat ?? state.pickup_lat ?? 23.0225;
+      const lng = state.current_lng ?? state.pickup_lng ?? 72.5714;
+
+      if (window.L && mapEl) {
+        if (!leafletMapInstance) {
+          leafletMapInstance = L.map(mapEl).setView([lat, lng], 11);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+            attribution: "&copy; OpenStreetMap"
+          }).addTo(leafletMapInstance);
+        } else {
+          leafletMapInstance.setView([lat, lng], leafletMapInstance.getZoom());
+        }
+
+        if (state.current_lat != null && state.current_lng != null) {
+          if (leafletMarkers.truck) {
+            leafletMarkers.truck.setLatLng([state.current_lat, state.current_lng]);
+          } else {
+            leafletMarkers.truck = L.marker([state.current_lat, state.current_lng]).addTo(leafletMapInstance)
+              .bindPopup(`🚛 ${state.driver_name || 'Truck'} (${state.vehicle_number || ''})`);
+          }
+        }
+        if (state.pickup_lat != null && state.pickup_lng != null && !leafletMarkers.pickup) {
+          leafletMarkers.pickup = L.circleMarker([state.pickup_lat, state.pickup_lng], { color: "#15803d", radius: 7 }).addTo(leafletMapInstance)
+            .bindPopup("📍 Pickup Farm");
+        }
+        if (state.delivery_lat != null && state.delivery_lng != null && !leafletMarkers.delivery) {
+          leafletMarkers.delivery = L.circleMarker([state.delivery_lat, state.delivery_lng], { color: "#b45309", radius: 7 }).addTo(leafletMapInstance)
+            .bindPopup("🏭 Delivery Plant");
+        }
+        if (state.recent_points && state.recent_points.length > 1) {
+          const polyPts = state.recent_points.map(p => [p.lat, p.lng]);
+          if (leafletMarkers.route) leafletMapInstance.removeLayer(leafletMarkers.route);
+          leafletMarkers.route = L.polyline(polyPts, { color: "#2563eb", weight: 4 }).addTo(leafletMapInstance);
+        }
+        setTimeout(() => { if (leafletMapInstance) leafletMapInstance.invalidateSize(); }, 150);
+      }
+    }
+
+    async function openOrderLiveMap(orderId) {
+      const modal = document.getElementById("live-tracking-map-modal");
+      if (!modal) return;
+      modal.classList.remove("hidden");
+
+      const fetchAndRender = async () => {
+        if (!isBackendLive || !authToken) {
+          document.getElementById("live-map-stale-banner").textContent = "⚠️ Connect to live backend API to view real-time GPS tracking.";
+          document.getElementById("live-map-stale-banner").classList.remove("hidden");
+          return;
+        }
+        try {
+          const state = await apiRequest(`/transport/orders/${orderId}/tracking`);
+          _renderTrackingOnMap(state);
+        } catch (err) {
+          document.getElementById("live-map-stale-banner").textContent = `⚠️ ${err.message}`;
+          document.getElementById("live-map-stale-banner").classList.remove("hidden");
+        }
+      };
+
+      await fetchAndRender();
+      if (liveMapPollTimer) clearInterval(liveMapPollTimer);
+      liveMapPollTimer = setInterval(fetchAndRender, 5000);
+
+      if (isBackendLive && authToken && typeof API_BASE_URL === "string") {
+        try {
+          const wsUrl = API_BASE_URL.replace(/^http/, "ws") + `/transport/ws/${orderId}?token=${encodeURIComponent(authToken)}`;
+          liveMapWs = new WebSocket(wsUrl);
+          liveMapWs.onmessage = (evt) => {
+            try { _renderTrackingOnMap(JSON.parse(evt.data)); } catch (e) {}
+          };
+        } catch (e) {}
+      }
+    }
+    window.openOrderLiveMap = openOrderLiveMap;
+
+    function closeOrderLiveMap() {
+      if (liveMapPollTimer) { clearInterval(liveMapPollTimer); liveMapPollTimer = null; }
+      if (liveMapWs) { try { liveMapWs.close(); } catch (e) {} liveMapWs = null; }
+      if (leafletMapInstance) { try { leafletMapInstance.remove(); } catch (e) {} leafletMapInstance = null; }
+      leafletMarkers = {};
+      const modal = document.getElementById("live-tracking-map-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+    window.closeOrderLiveMap = closeOrderLiveMap;
   </script>
 </body>
 </html>

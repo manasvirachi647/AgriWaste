@@ -5,8 +5,10 @@ from app.routers import (
     matches,
     orders,
     transport,
+    tracking,
     issues,
     admin,
+    voice,
 )
 
 __all__ = [
@@ -16,6 +18,8 @@ __all__ = [
     "matches",
     "orders",
     "transport",
+    "tracking",
     "issues",
     "admin",
+    "voice",
 ]

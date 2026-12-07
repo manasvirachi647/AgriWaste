@@ -4,7 +4,7 @@ from app.models.listing import WasteListing, ListingStatus
 from app.models.requirement import BuyerRequirement, RequirementStatus
 from app.models.match import Match
 from app.models.order import Order, OrderItem, OrderStatus, OrderStatusHistory
-from app.models.transport import TransportJob, TransportStatus
+from app.models.transport import TransportJob, TransportStatus, TransportLocationPoint
 from app.models.issue import IssueReport, IssueCategory, IssueStatus
 from app.models.chat import (
     ChatRoom,
@@ -15,6 +15,7 @@ from app.models.chat import (
     MessageTranslation,
     ChatReport,
 )
+from app.models.voice import VoiceActionLog
 
 __all__ = [
     "User",
@@ -36,6 +37,7 @@ __all__ = [
     "OrderStatusHistory",
     "TransportJob",
     "TransportStatus",
+    "TransportLocationPoint",
     "IssueReport",
     "IssueCategory",
     "IssueStatus",
@@ -46,4 +48,5 @@ __all__ = [
     "ChatDeliveryStatus",
     "MessageTranslation",
     "ChatReport",
+    "VoiceActionLog",
 ]

@@ -13,10 +13,12 @@ from app.routers import (
     matches,
     orders,
     transport,
+    tracking,
     fleet,
     chat,
     issues,
     admin,
+    voice,
 )
 
 
@@ -76,7 +78,9 @@ app.include_router(requirements.router, prefix=settings.API_V1_STR)
 app.include_router(matches.router, prefix=settings.API_V1_STR)
 app.include_router(orders.router, prefix=settings.API_V1_STR)
 app.include_router(transport.router, prefix=settings.API_V1_STR)
+app.include_router(tracking.router, prefix=settings.API_V1_STR)
 app.include_router(fleet.router, prefix=settings.API_V1_STR)
 app.include_router(chat.router, prefix=settings.API_V1_STR)
 app.include_router(issues.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)
+app.include_router(voice.router, prefix=settings.API_V1_STR)

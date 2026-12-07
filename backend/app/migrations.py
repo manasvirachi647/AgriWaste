@@ -15,6 +15,18 @@ COLUMN_MIGRATIONS = [
     ("orders", "cancellation_actor_id", "INTEGER"),
     ("orders", "cancelled_at", "DATETIME"),
     ("orders", "dispute_reason", "TEXT"),
+    ("transport_jobs", "tracking_active", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("transport_jobs", "tracking_paused", "BOOLEAN NOT NULL DEFAULT 0"),
+    ("transport_jobs", "current_lat", "FLOAT"),
+    ("transport_jobs", "current_lng", "FLOAT"),
+    ("transport_jobs", "last_location_at", "DATETIME"),
+    ("transport_jobs", "pickup_lat", "FLOAT"),
+    ("transport_jobs", "pickup_lng", "FLOAT"),
+    ("transport_jobs", "delivery_lat", "FLOAT"),
+    ("transport_jobs", "delivery_lng", "FLOAT"),
+    ("transport_jobs", "trip_started_at", "DATETIME"),
+    ("transport_jobs", "driver_name", "VARCHAR(100)"),
+    ("transport_jobs", "vehicle_number", "VARCHAR(50)"),
 ]
 
 

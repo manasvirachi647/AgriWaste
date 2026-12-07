@@ -282,6 +282,8 @@ def update_delivery_status(
 
     job.status = TransportStatus.DELIVERED
     job.delivered_at = datetime.now(timezone.utc)
+    job.tracking_active = False
+    job.tracking_paused = False
     if payload.notes:
         job.notes = payload.notes
 
@@ -319,6 +321,9 @@ def update_transport_job_status(
     job.status = payload.status
     if payload.notes:
         job.notes = payload.notes
+    if payload.status in (TransportStatus.DELIVERED, TransportStatus.COMPLETED, TransportStatus.CANCELLED):
+        job.tracking_active = False
+        job.tracking_paused = False
     if payload.status == TransportStatus.DELIVERED:
         job.delivered_at = datetime.now(timezone.utc)
         order = db.query(Order).filter(Order.id == job.order_id).first()

@@ -19,6 +19,12 @@ class Settings(BaseSettings):
         "sqlite:///./agriwaste.db"
     )
 
+    # Optional External APIs (Phase 1-4)
+    GOOGLE_TRANSLATE_API_KEY: Optional[str] = os.getenv("GOOGLE_TRANSLATE_API_KEY")
+    GEMINI_API_KEY: Optional[str] = os.getenv("GEMINI_API_KEY")
+    OPENAI_API_KEY: Optional[str] = os.getenv("OPENAI_API_KEY")
+    GOOGLE_MAPS_API_KEY: Optional[str] = os.getenv("GOOGLE_MAPS_API_KEY")
+
     class Config:
         env_file = ".env"
         extra = "allow"

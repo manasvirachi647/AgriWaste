@@ -59,8 +59,37 @@ class TransportJob(Base):
     delivered_at = Column(DateTime, nullable=True)
     completed_at = Column(DateTime, nullable=True)
 
+    # Phase 4: Live GPS Tracking
+    tracking_active = Column(Boolean, default=False, nullable=False)
+    tracking_paused = Column(Boolean, default=False, nullable=False)
+    current_lat = Column(Float, nullable=True)
+    current_lng = Column(Float, nullable=True)
+    last_location_at = Column(DateTime, nullable=True)
+    pickup_lat = Column(Float, nullable=True)
+    pickup_lng = Column(Float, nullable=True)
+    delivery_lat = Column(Float, nullable=True)
+    delivery_lng = Column(Float, nullable=True)
+    trip_started_at = Column(DateTime, nullable=True)
+    driver_name = Column(String(100), nullable=True)
+    vehicle_number = Column(String(50), nullable=True)
+
     order = relationship("Order", back_populates="transport_jobs")
     order_item = relationship("OrderItem")
     aggregator = relationship("User", foreign_keys=[aggregator_id])
     farmer = relationship("User", foreign_keys=[farmer_id])
     buyer = relationship("User", foreign_keys=[buyer_id])
+
+
+class TransportLocationPoint(Base):
+    __tablename__ = "transport_location_history"
+
+    id = Column(Integer, primary_key=True, index=True)
+    job_id = Column(Integer, ForeignKey("transport_jobs.id", ondelete="CASCADE"), nullable=False, index=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False, index=True)
+    transporter_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    lat = Column(Float, nullable=False)
+    lng = Column(Float, nullable=False)
+    accuracy_m = Column(Float, nullable=True)
+    speed_mps = Column(Float, nullable=True)
+    heading = Column(Float, nullable=True)
+    recorded_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), nullable=False)
