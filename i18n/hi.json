@@ -438,6 +438,22 @@
     "Dry (< 12%)": "सूखा (< 12%)",
     "e.g. 5.0": "उदा. 5.0",
     "e.g. 2400": "उदा. 2400",
-    "e.g. Anand, Gujarat": "उदा. आनंद, गुजरात"
+    "e.g. Anand, Gujarat": "उदा. आनंद, गुजरात",
+    "Voice Assistant": "वॉइस असिस्टेंट",
+    "Voice Assistant (Speak in Hindi / Gujarati)": "वॉइस असिस्टेंट (हिंदी / गुजराती में बोलें)",
+    "🎙️ Farmer Voice Assistant": "🎙️ किसान वॉइस असिस्टेंट",
+    "Speak naturally in Gujarati, Hindi, or English": "गुजराती, हिंदी या अंग्रेजी में बोलें",
+    "Voice Language": "आवाज़ की भाषा",
+    "Tap microphone to speak or type below": "बोलने के लिए माइक दबाएं या नीचे लिखें",
+    "Recognized Speech / Message": "पहचानी गई आवाज़ / संदेश",
+    "Assistant Response": "असिस्टेंट का उत्तर",
+    "Confirm Action Details": "कार्रवाई विवरण की पुष्टि करें",
+    "Confirm & Publish": "पुष्टि करें और प्रकाशित करें",
+    "View Live GPS Map & Route": "लाइव जीपीएस मैप और रूट देखें",
+    "Live Map": "लाइव मैप",
+    "Start Live GPS": "लाइव जीपीएस शुरू करें",
+    "Pause GPS": "जीपीएस रोकें",
+    "Resume GPS": "जीपीएस फिर शुरू करें",
+    "🗺️ Live Shipment GPS Tracking": "🗺️ लाइव शिपमेंट जीपीएस ट्रैकिंग"
   }
 }
