@@ -1954,8 +1954,8 @@
       <div class="space-y-1.5 text-xs">
         <label class="block font-bold text-slate-700">Recognized Speech / Message</label>
         <div class="flex gap-2">
-          <input type="text" id="voice-transcript-input" placeholder="e.g. મારી પાસે 5 ટન ઘઉંનો ભૂસો છે..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs font-medium" />
-          <button type="button" onclick="submitFarmerVoiceTranscript()" class="px-3.5 py-2 bg-agri-700 hover:bg-agri-800 text-white rounded-xl font-black text-xs">Send</button>
+          <input type="text" id="voice-transcript-input" onkeydown="if(event.key==='Enter'){event.preventDefault();submitFarmerVoiceTranscript();}" placeholder="e.g. મારી પાસે 5 ટન ઘઉંનો ભૂસો છે..." class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs font-medium" />
+          <button type="button" onclick="submitFarmerVoiceTranscript()" class="px-3.5 py-2 bg-agri-700 hover:bg-agri-800 text-white rounded-xl font-black text-xs cursor-pointer">Send</button>
         </div>
       </div>
 
@@ -9862,7 +9862,189 @@ Individual dispatch requests sent to farmers.`);
     }
     window.replayFarmerVoiceReply = replayFarmerVoiceReply;
 
+    let localVoiceDraft = null;
+    let localVoicePendingAction = null;
+
+    function _localMsg(lang, en, hi, gu) {
+      return lang === "hi" ? hi : lang === "gu" ? gu : en;
+    }
+
+    function _localParseVoice(transcript, lang) {
+      const clean = (transcript || "").trim();
+      const low = clean.toLowerCase();
+      const norm = clean.replace(/[૦-૯]/g, d => String("૦૧૨૩૪૫૬૭૮૯".indexOf(d))).replace(/[०-९]/g, d => String("०१२३४५६७८९".indexOf(d)));
+
+      const crops = [
+        { name: "Wheat Straw", hi: "गेहूं का भूसा", gu: "ઘઉંનો ભૂસો", keys: ["wheat straw", "wheat", "bhuso", "bhusa", "ghau", "gehu", "ઘઉંનો ભૂસો", "ઘઉં", "ભૂસો", "गेहूं का भूसा", "गेहूं", "भूसा"] },
+        { name: "Rice Husk", hi: "धान की भूसी", gu: "ડાંગરની ભૂસી", keys: ["rice husk", "paddy husk", "paddy", "rice", "dangar", "dhan", "ડાંગરની ભૂસી", "ડાંગર", "धान की भूसी", "धान"] },
+        { name: "Cotton Stalks", hi: "कपास की डंठल", gu: "કપાસની સાંઠી", keys: ["cotton stalks", "cotton", "kapas", "કપાસની સાંઠી", "કપાસ", "कपास की डंठल", "कपास"] },
+        { name: "Sugarcane Bagasse", hi: "गन्ने की खोई", gu: "શેરડીની બગાસ", keys: ["sugarcane bagasse", "sugarcane", "bagasse", "sherdi", "ganna", "શેરડીની બગાસ", "શેરડી", "गन्ने की खोई", "गन्ना"] },
+        { name: "Groundnut Shells", hi: "मूंगफली के छिलके", gu: "મગફળીના ફોતરા", keys: ["groundnut", "peanut", "magfali", "મગફળી", "मूंगफली"] },
+        { name: "Maize Stover", hi: "मक्का का डंठल", gu: "મકાઈનો કચરો", keys: ["maize", "corn", "makai", "મકાઈ", "मक्का"] }
+      ];
+
+      let foundMat = null;
+      for (const c of crops) {
+        if (c.keys.some(k => low.includes(k))) { foundMat = c; break; }
+      }
+
+      const qtyMatch = norm.match(/(\d+(?:\.\d+)?)\s*(?:tonnes?|tons?|t\b|ટન|टन)/i);
+      let foundQty = qtyMatch ? parseFloat(qtyMatch[1]) : null;
+      const priceMatch = norm.match(/(?:₹|rs\.?|inr)\s*(\d+(?:\.\d+)?)|(\d+(?:\.\d+)?)\s*(?:rupees|rs|₹|રૂપિયા|रुपये|\/t)/i);
+      let foundPrice = priceMatch ? parseFloat(priceMatch[1] || priceMatch[2]) : null;
+
+      if (!foundQty && !foundPrice) {
+        const bareNums = norm.match(/\b(\d+(?:\.\d+)?)\b/g) || [];
+        if (bareNums.length >= 1) {
+          const v = parseFloat(bareNums[0]);
+          if (localVoiceDraft && localVoiceDraft.missing === "quantity") foundQty = v;
+          else if (localVoiceDraft && localVoiceDraft.missing === "price_per_unit") foundPrice = v;
+          else if (v >= 100) foundPrice = v;
+          else if (v > 0 && v <= 500) foundQty = v;
+        }
+      }
+
+      if (localVoiceDraft && localVoiceDraft.intent === "create_listing") {
+        const p = { ...localVoiceDraft.payload };
+        if (foundMat && !p.material_type) p.material_type = foundMat.name;
+        if (foundQty && !p.quantity) p.quantity = foundQty;
+        if (foundPrice && !p.price_per_unit) p.price_per_unit = foundPrice;
+        return _buildLocalListingStep(p, lang);
+      }
+
+      if (["offer", "offers", "ઓફર", "ऑफर", "प्रस्ताव", "પ્રસ્તાવ"].some(k => low.includes(k)) && !["list", "add", "sell", "લિસ્ટિંગ", "लिस्टिंग"].some(k => low.includes(k))) {
+        const offers = (store.orders || []).filter(o => o.farmer_id === currentUser.id && (o.status === "offer_sent" || o.status === "requested"));
+        const reply = offers.length === 0
+          ? _localMsg(lang, "You currently have no pending buyer offers. Check Buyer Needs to see live demands.", "अभी आपके पास कोई लंबित खरीदार प्रस्ताव नहीं है।", "હાલમાં તમારી પાસે કોઈ બાકી ખરીદદાર ઓફર નથી.")
+          : _localMsg(lang, `You have ${offers.length} pending buyer offer(s). Open Orders to accept or decline.`, `आपके पास ${offers.length} लंबित खरीदार प्रस्ताव हैं।`, `તમારી પાસે ${offers.length} બાકી ખરીદદાર ઓફર છે.`);
+        return { intent: "check_offers", status: "answered", requires_confirmation: false, assistant_reply: reply, data: { nav_target: "orders" } };
+      }
+
+      if (["track", "truck", "ટ્રેક", "ટ્રક", "ट्रैक", "ट्रक"].some(k => low.includes(k))) {
+        const jobs = (store.orders || []).filter(o => o.farmer_id === currentUser.id && o.status !== "rejected");
+        const reply = jobs.length === 0
+          ? _localMsg(lang, "No transport pickup is scheduled yet.", "अभी तक कोई ट्रक पिकअप निर्धारित नहीं है।", "હજુ સુધી કોઈ ટ્રક પિકઅપ નિર્ધારિત થયું નથી.")
+          : _localMsg(lang, `You have ${jobs.length} active shipment(s). Open Live Tracking to view the route.`, `आपके ${jobs.length} शिपमेंट हैं। मैप देखने के लिए 'लाइव ट्रैकिंग' खोलें।`, `તમારા ${jobs.length} શિપમેન્ટ છે. નકશો જોવા માટે 'લાઇવ ટ્રેકિંગ' ખોલો.`);
+        return { intent: "check_tracking", status: "answered", requires_confirmation: false, assistant_reply: reply, data: { nav_target: "tracking" } };
+      }
+
+      if (["earning", "income", "payment", "કમાણી", "આવક", "कमाई", "आय", "भुगतान"].some(k => low.includes(k))) {
+        const myOrders = (store.orders || []).filter(o => o.farmer_id === currentUser.id);
+        const paid = myOrders.filter(o => o.status === "completed").reduce((s, o) => s + (o.total_amount || 0), 0);
+        const reply = _localMsg(lang, `Your completed earnings are ₹${paid}. Open My Income for details.`, `आपकी कुल कमाई ₹${paid} है।`, `તમારી કુલ કમાણી ₹${paid} છે.`);
+        return { intent: "check_earnings", status: "answered", requires_confirmation: false, assistant_reply: reply, data: { nav_target: "earnings" } };
+      }
+
+      if (foundMat || ["list", "add", "sell", "create", "લિસ્ટિંગ", "लिस्टिंग", "વેચ", "बेच"].some(k => low.includes(k))) {
+        const p = {
+          material_type: foundMat ? foundMat.name : null,
+          quantity: foundQty,
+          price_per_unit: foundPrice,
+          location: (currentUser && (currentUser.location || currentUser.district)) || "Ahmedabad, Gujarat"
+        };
+        return _buildLocalListingStep(p, lang);
+      }
+
+      return {
+        intent: "app_help",
+        status: "answered",
+        requires_confirmation: false,
+        assistant_reply: _localMsg(
+          lang,
+          "You can say: 'Add 5 tonnes of rice husk at 1500 rupees', 'Check my offers', 'Where is my truck', or 'Check my income'.",
+          "आप बोल सकते हैं: '5 टन धान की भूसी 1500 रुपये में जोड़ें', 'मेरे ऑफर दिखाओ', या 'मेरी कमाई बताओ'।",
+          "તમે બોલી શકો છો: '5 ટન ડાંગરની ભૂસી 1500 રૂપિયામાં ઉમેરો', 'મારી ઓફર બતાવો', અથવા 'મારી આવક જણાવો'."
+        )
+      };
+    }
+
+    function _buildLocalListingStep(p, lang) {
+      if (!p.material_type) {
+        localVoiceDraft = { intent: "create_listing", payload: p, missing: "material_type" };
+        return {
+          intent: "create_listing", status: "needs_info", requires_confirmation: false, extracted_payload: p,
+          assistant_reply: _localMsg(lang, "Which crop residue do you want to list? For example, Rice Husk or Wheat Straw.", "आप कौन सा फसल अवशेष बेचना चाहते हैं? जैसे धान की भूसी या गेहूं का भूसा।", "તમે કયો પાક અવશેષ વેચવા માંગો છો? જેમ કે ડાંગરની ભૂસી અથવા ઘઉંનો ભૂસો.")
+        };
+      }
+      if (!p.quantity) {
+        localVoiceDraft = { intent: "create_listing", payload: p, missing: "quantity" };
+        return {
+          intent: "create_listing", status: "needs_info", requires_confirmation: false, extracted_payload: p,
+          assistant_reply: _localMsg(lang, `How many tonnes of ${p.material_type} do you have?`, `आपके पास ${p.material_type} कितने टन है?`, `તમારી પાસે ${p.material_type} કેટલા ટન છે?`)
+        };
+      }
+      if (!p.price_per_unit) {
+        localVoiceDraft = { intent: "create_listing", payload: p, missing: "price_per_unit" };
+        return {
+          intent: "create_listing", status: "needs_info", requires_confirmation: false, extracted_payload: p,
+          assistant_reply: _localMsg(lang, `Got it: ${p.quantity} tonnes of ${p.material_type}. What expected price per tonne (in ₹) would you like?`, `समझ गया: ${p.quantity} टन ${p.material_type}। प्रति टन कीमत (₹ में) क्या रखनी है?`, `સમજાઈ ગયું: ${p.quantity} ટન ${p.material_type}. પ્રતિ ટન કેટલો ભાવ (₹ માં) રાખવો છે?`)
+        };
+      }
+      localVoiceDraft = null;
+      localVoicePendingAction = { intent: "create_listing", payload: p, language: lang };
+      return {
+        intent: "create_listing", status: "pending_confirmation", requires_confirmation: true, extracted_payload: p,
+        assistant_reply: _localMsg(
+          lang,
+          `Prepared listing: ${p.quantity} tonnes of ${p.material_type} at ₹${p.price_per_unit}/tonne from ${p.location}. Would you like to publish this listing?`,
+          `लिस्टिंग तैयार है: ${p.location} से ${p.quantity} टन ${p.material_type}, ₹${p.price_per_unit}/टन। क्या आप इसे प्रकाशित करना चाहते हैं?`,
+          `લિસ્ટિંગ તૈયાર છે: ${p.location} થી ${p.quantity} ટન ${p.material_type}, ₹${p.price_per_unit}/ટન. શું તમે આ લિસ્ટિંગ પ્રકાશિત કરવા માંગો છો?`
+        )
+      };
+    }
+
+    function _applyVoiceResponseUI(res, lang, inputEl) {
+      document.getElementById("voice-status-text").textContent = "Response ready";
+      const replyBox = document.getElementById("voice-reply-box");
+      replyBox.classList.remove("hidden");
+      document.getElementById("voice-reply-text").textContent = res.assistant_reply;
+      speakFarmerVoiceReply(res.assistant_reply, res.language || lang);
+
+      const navDiv = document.getElementById("voice-nav-action");
+      const navBtn = document.getElementById("voice-nav-btn");
+      if (res.data && res.data.nav_target) {
+        navDiv.classList.remove("hidden");
+        navBtn.onclick = () => {
+          closeFarmerVoiceModal();
+          switchFarmerSubTab(res.data.nav_target);
+        };
+      } else {
+        navDiv.classList.add("hidden");
+      }
+
+      const confirmBox = document.getElementById("voice-confirm-box");
+      if (res.status === "needs_info") {
+        if (res.action_id) activeVoiceDraftId = res.action_id;
+        confirmBox.classList.add("hidden");
+        inputEl.value = "";
+        replyBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else if (res.status === "pending_confirmation" && res.requires_confirmation) {
+        if (res.action_id) activeVoiceActionId = res.action_id;
+        activeVoiceDraftId = null;
+        const p = res.extracted_payload || {};
+        const summaryEl = document.getElementById("voice-confirm-summary");
+        if (res.intent === "create_listing") {
+          summaryEl.innerHTML = `
+            <div><b>Material:</b> ${p.material_type || '--'}</div>
+            <div><b>Quantity:</b> ${p.quantity || '--'} Tonnes</div>
+            <div><b>Price:</b> ₹${p.price_per_unit || '--'} / Tonne</div>
+            <div><b>Location:</b> ${p.location || '--'}</div>
+          `;
+        } else {
+          summaryEl.innerHTML = `<div><b>Action:</b> ${res.intent}</div><div>${p.description || ''}</div>`;
+        }
+        confirmBox.classList.remove("hidden");
+        confirmBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      } else {
+        activeVoiceDraftId = null;
+        activeVoiceActionId = null;
+        confirmBox.classList.add("hidden");
+        replyBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+    }
+
     async function submitFarmerVoiceTranscript() {
+      stopFarmerVoiceRecording();
       const inputEl = document.getElementById("voice-transcript-input");
       const transcript = (inputEl.value || "").trim();
       if (!transcript) {
@@ -9870,85 +10052,87 @@ Individual dispatch requests sent to farmers.`);
         return;
       }
       const lang = document.getElementById("voice-lang-select").value || "gu";
-
-      if (!isBackendLive || !authToken) {
-        document.getElementById("voice-reply-box").classList.remove("hidden");
-        document.getElementById("voice-reply-text").textContent = "Voice Assistant requires connection to the live backend API server.";
-        return;
-      }
-
       document.getElementById("voice-status-text").textContent = "Understanding your request...";
-      try {
-        const res = await apiRequest("/voice/interpret", "POST", {
-          transcript,
-          language: lang,
-          draft_action_id: activeVoiceDraftId
-        });
 
-        document.getElementById("voice-status-text").textContent = "Response ready";
-        document.getElementById("voice-reply-box").classList.remove("hidden");
-        document.getElementById("voice-reply-text").textContent = res.assistant_reply;
-        speakFarmerVoiceReply(res.assistant_reply, res.language || lang);
-
-        const navDiv = document.getElementById("voice-nav-action");
-        const navBtn = document.getElementById("voice-nav-btn");
-        if (res.data && res.data.nav_target) {
-          navDiv.classList.remove("hidden");
-          navBtn.onclick = () => {
-            closeFarmerVoiceModal();
-            switchFarmerSubTab(res.data.nav_target);
-          };
-        } else {
-          navDiv.classList.add("hidden");
+      if (isBackendLive && authToken) {
+        try {
+          const res = await apiRequest("/voice/interpret", "POST", {
+            transcript,
+            language: lang,
+            draft_action_id: activeVoiceDraftId
+          });
+          _applyVoiceResponseUI(res, lang, inputEl);
+          return;
+        } catch (err) {
+          console.warn("Backend voice fallback:", err.message);
         }
-
-        const confirmBox = document.getElementById("voice-confirm-box");
-        if (res.status === "needs_info") {
-          activeVoiceDraftId = res.action_id;
-          confirmBox.classList.add("hidden");
-          inputEl.value = "";
-        } else if (res.status === "pending_confirmation" && res.requires_confirmation) {
-          activeVoiceActionId = res.action_id;
-          activeVoiceDraftId = null;
-          const p = res.extracted_payload || {};
-          const summaryEl = document.getElementById("voice-confirm-summary");
-          if (res.intent === "create_listing") {
-            summaryEl.innerHTML = `
-              <div><b>Material:</b> ${p.material_type || '--'}</div>
-              <div><b>Quantity:</b> ${p.quantity || '--'} Tonnes</div>
-              <div><b>Price:</b> ₹${p.price_per_unit || '--'} / Tonne</div>
-              <div><b>Location:</b> ${p.location || '--'}</div>
-            `;
-          } else {
-            summaryEl.innerHTML = `<div><b>Action:</b> ${res.intent}</div><div>${p.description || ''}</div>`;
-          }
-          confirmBox.classList.remove("hidden");
-        } else {
-          activeVoiceDraftId = null;
-          activeVoiceActionId = null;
-          confirmBox.classList.add("hidden");
-        }
-      } catch (err) {
-        document.getElementById("voice-status-text").textContent = `Network or server error: ${err.message}`;
       }
+
+      const localRes = _localParseVoice(transcript, lang);
+      _applyVoiceResponseUI(localRes, lang, inputEl);
     }
     window.submitFarmerVoiceTranscript = submitFarmerVoiceTranscript;
 
     async function confirmFarmerVoiceAction(confirmBool) {
-      if (!activeVoiceActionId) return;
-      try {
-        const res = await apiRequest(`/voice/confirm/${activeVoiceActionId}`, "POST", { confirm: !!confirmBool });
-        document.getElementById("voice-confirm-box").classList.add("hidden");
-        document.getElementById("voice-reply-box").classList.remove("hidden");
-        document.getElementById("voice-reply-text").textContent = res.assistant_reply;
-        speakFarmerVoiceReply(res.assistant_reply, res.language || "gu");
-        activeVoiceActionId = null;
-        if (confirmBool && typeof loadFarmerDashboard === "function") {
-          loadFarmerDashboard();
+      if (isBackendLive && authToken && activeVoiceActionId) {
+        try {
+          const res = await apiRequest(`/voice/confirm/${activeVoiceActionId}`, "POST", { confirm: !!confirmBool });
+          document.getElementById("voice-confirm-box").classList.add("hidden");
+          document.getElementById("voice-reply-box").classList.remove("hidden");
+          document.getElementById("voice-reply-text").textContent = res.assistant_reply;
+          speakFarmerVoiceReply(res.assistant_reply, res.language || "gu");
+          activeVoiceActionId = null;
+          if (confirmBool && typeof renderFarmerHomeKPIs === "function") renderFarmerHomeKPIs();
+          if (confirmBool && typeof renderFarmerAllListings === "function") renderFarmerAllListings(currentListingFilter);
+          return;
+        } catch (err) {
+          alert(`Confirmation failed: ${err.message}`);
+          return;
         }
-      } catch (err) {
-        alert(`Confirmation failed: ${err.message}`);
       }
+
+      if (!localVoicePendingAction) return;
+      const { payload, language } = localVoicePendingAction;
+      localVoicePendingAction = null;
+      document.getElementById("voice-confirm-box").classList.add("hidden");
+      document.getElementById("voice-reply-box").classList.remove("hidden");
+
+      if (!confirmBool) {
+        const cancelMsg = _localMsg(language, "Action cancelled. Nothing was published.", "कार्रवाई रद्द कर दी गई।", "ક્રિયા રદ કરવામાં આવી છે.");
+        document.getElementById("voice-reply-text").textContent = cancelMsg;
+        speakFarmerVoiceReply(cancelMsg, language);
+        return;
+      }
+
+      if (!store.listings) store.listings = [];
+      store.listings.unshift({
+        id: Date.now(),
+        farmer_id: currentUser.id,
+        farmer_name: currentUser.name,
+        farmer_phone: currentUser.phone || "+91 98765 43210",
+        material_name: payload.material_type,
+        available_quantity: payload.quantity,
+        estimated_quantity: payload.quantity,
+        unit: "tonnes",
+        price_per_unit: payload.price_per_unit,
+        location_name: payload.location,
+        storage_type: "Dry covered shed",
+        moisture_condition: "Dry (< 12%)",
+        status: "available"
+      });
+      if (typeof persist === "function") persist();
+      if (typeof renderFarmerHomeKPIs === "function") renderFarmerHomeKPIs();
+      if (typeof renderFarmerAllListings === "function") renderFarmerAllListings(currentListingFilter);
+      if (typeof showToast === "function") showToast("🎉 Crop Residue Listed via Voice!", "success");
+
+      const okMsg = _localMsg(
+        language,
+        `Listing for ${payload.quantity} tonnes of ${payload.material_type} at ₹${payload.price_per_unit}/tonne has been published!`,
+        `${payload.quantity} टन ${payload.material_type} (₹${payload.price_per_unit}/टन) की लिस्टिंग प्रकाशित हो गई है!`,
+        `${payload.quantity} ટન ${payload.material_type} (₹${payload.price_per_unit}/ટન) ની લિસ્ટિંગ પ્રકાશિત થઈ ગઈ છે!`
+      );
+      document.getElementById("voice-reply-text").textContent = okMsg;
+      speakFarmerVoiceReply(okMsg, language);
     }
     window.confirmFarmerVoiceAction = confirmFarmerVoiceAction;
 
@@ -10107,18 +10291,36 @@ Individual dispatch requests sent to farmers.`);
       modal.classList.remove("hidden");
 
       const fetchAndRender = async () => {
-        if (!isBackendLive || !authToken) {
-          document.getElementById("live-map-stale-banner").textContent = "⚠️ Connect to live backend API to view real-time GPS tracking.";
-          document.getElementById("live-map-stale-banner").classList.remove("hidden");
-          return;
+        if (isBackendLive && authToken) {
+          try {
+            const state = await apiRequest(`/transport/orders/${orderId}/tracking`);
+            _renderTrackingOnMap(state);
+            return;
+          } catch (err) {
+            console.warn("Tracking API fallback:", err.message);
+          }
         }
-        try {
-          const state = await apiRequest(`/transport/orders/${orderId}/tracking`);
-          _renderTrackingOnMap(state);
-        } catch (err) {
-          document.getElementById("live-map-stale-banner").textContent = `⚠️ ${err.message}`;
-          document.getElementById("live-map-stale-banner").classList.remove("hidden");
-        }
+        const ord = (store.orders || []).find(o => o.id === orderId) || {};
+        const job = (store.transportJobs || []).find(j => j.order_id === orderId) || {};
+        _renderTrackingOnMap({
+          order_id: orderId,
+          trip_status: job.status || ord.status || "accepted",
+          tracking_active: !!job.tracking_active,
+          tracking_paused: !!job.tracking_paused,
+          is_stale: false,
+          current_lat: job.current_lat || null,
+          current_lng: job.current_lng || null,
+          last_location_at: job.last_location_at || null,
+          pickup_location: job.pickup_location || ord.collection_location || "Ahmedabad Farm",
+          delivery_location: job.delivery_location || ord.delivery_address || "Gujarat Biofuel Plant",
+          pickup_lat: job.pickup_lat || 23.0225,
+          pickup_lng: job.pickup_lng || 72.5714,
+          delivery_lat: job.delivery_lat || 22.9900,
+          delivery_lng: job.delivery_lng || 72.6000,
+          driver_name: job.driver_name || ord.driver_name || "Assigned Transporter",
+          vehicle_number: job.vehicle_number || ord.vehicle_no || "Pending Assignment",
+          recent_points: []
+        });
       };
 
       await fetchAndRender();
