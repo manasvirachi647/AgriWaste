@@ -9,6 +9,7 @@ from app.routers import (
     issues,
     admin,
     voice,
+    locations,
 )
 
 __all__ = [
@@ -22,4 +23,5 @@ __all__ = [
     "issues",
     "admin",
     "voice",
+    "locations",
 ]

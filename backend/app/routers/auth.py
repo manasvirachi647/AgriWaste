@@ -1,3 +1,4 @@
+import re
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 from sqlalchemy import or_
@@ -65,19 +66,35 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
     db.add(new_user)
     db.flush()  # assign new_user.id
 
+    # Validate 6-digit Indian PIN code if provided
+    clean_pin = data.pincode.strip() if data.pincode else None
+    if clean_pin and not re.match(r"^[1-9][0-9]{5}$", clean_pin):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Please enter a valid 6-digit Indian PIN code.",
+        )
+
     # Create corresponding profile based on role
     if data.role == UserRole.FARMER:
         farmer_prof = FarmerProfile(
             user_id=new_user.id,
             farm_village=data.farm_village.strip() if data.farm_village else "Sanand",
+            taluka=data.taluka.strip() if data.taluka else None,
             district=data.district.strip() if data.district else "Ahmedabad",
+            state=data.state.strip() if data.state else "Gujarat",
+            pincode=clean_pin,
+            complete_address=data.complete_address.strip() if data.complete_address else None,
         )
         db.add(farmer_prof)
     elif data.role == UserRole.BUYER:
         buyer_prof = BuyerProfile(
             user_id=new_user.id,
             company_name=data.company_name.strip() if data.company_name else f"{data.full_name} Industries",
-            industry_type=data.industry_type.strip() if data.industry_type else "Biomass / Biofuel",
+            industry_type=data.industry_type.strip() if data.industry_type else "Biomass & Renewable Energy",
+            district=data.district.strip() if data.district else "Ahmedabad",
+            taluka=data.taluka.strip() if data.taluka else None,
+            pincode=clean_pin,
+            facility_address=data.facility_address.strip() if data.facility_address else None,
         )
         db.add(buyer_prof)
     elif data.role in (UserRole.AGGREGATOR, UserRole.TRANSPORTER):

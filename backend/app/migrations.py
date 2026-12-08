@@ -27,6 +27,12 @@ COLUMN_MIGRATIONS = [
     ("transport_jobs", "trip_started_at", "DATETIME"),
     ("transport_jobs", "driver_name", "VARCHAR(100)"),
     ("transport_jobs", "vehicle_number", "VARCHAR(50)"),
+    ("farmer_profiles", "taluka", "VARCHAR(100)"),
+    ("farmer_profiles", "pincode", "VARCHAR(10)"),
+    ("farmer_profiles", "complete_address", "TEXT"),
+    ("buyer_profiles", "district", "VARCHAR(100)"),
+    ("buyer_profiles", "taluka", "VARCHAR(100)"),
+    ("buyer_profiles", "pincode", "VARCHAR(10)"),
 ]
 
 

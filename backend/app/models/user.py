@@ -49,8 +49,11 @@ class FarmerProfile(Base):
     id = Column(Integer, primary_key=True, index=True)
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     farm_village = Column(String(100), nullable=True)
+    taluka = Column(String(100), nullable=True)
     district = Column(String(100), nullable=True)
     state = Column(String(100), nullable=True)
+    pincode = Column(String(10), nullable=True)
+    complete_address = Column(Text, nullable=True)
     land_size_acres = Column(Float, nullable=True)
     primary_crops = Column(String(255), nullable=True)
     upi_id = Column(String(100), nullable=True)
@@ -65,6 +68,9 @@ class BuyerProfile(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), unique=True, nullable=False)
     company_name = Column(String(150), nullable=True)
     industry_type = Column(String(100), nullable=True)  # e.g., Biomass Energy, Paper, Composting
+    district = Column(String(100), nullable=True)
+    taluka = Column(String(100), nullable=True)
+    pincode = Column(String(10), nullable=True)
     facility_address = Column(Text, nullable=True)
     gst_number = Column(String(50), nullable=True)
 

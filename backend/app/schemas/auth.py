@@ -15,9 +15,12 @@ class RegisterRequest(BaseModel):
 
     # Optional role profile setup fields on registration
     farm_village: Optional[str] = None
+    taluka: Optional[str] = None
     district: Optional[str] = None
+    complete_address: Optional[str] = None
     company_name: Optional[str] = None
     industry_type: Optional[str] = None
+    facility_address: Optional[str] = None
     vehicle_type: Optional[str] = None
     vehicle_number: Optional[str] = None
     state: Optional[str] = None

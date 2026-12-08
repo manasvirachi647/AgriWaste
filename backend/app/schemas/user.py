@@ -6,8 +6,11 @@ from app.models.user import UserRole
 
 class FarmerProfileBase(BaseModel):
     farm_village: Optional[str] = None
+    taluka: Optional[str] = None
     district: Optional[str] = None
     state: Optional[str] = None
+    pincode: Optional[str] = None
+    complete_address: Optional[str] = None
     land_size_acres: Optional[float] = None
     primary_crops: Optional[str] = None
     upi_id: Optional[str] = None
@@ -24,6 +27,9 @@ class FarmerProfileResponse(FarmerProfileBase):
 class BuyerProfileBase(BaseModel):
     company_name: Optional[str] = None
     industry_type: Optional[str] = None
+    district: Optional[str] = None
+    taluka: Optional[str] = None
+    pincode: Optional[str] = None
     facility_address: Optional[str] = None
     gst_number: Optional[str] = None
 

@@ -19,6 +19,7 @@ from app.routers import (
     issues,
     admin,
     voice,
+    locations,
 )
 
 
@@ -84,3 +85,4 @@ app.include_router(chat.router, prefix=settings.API_V1_STR)
 app.include_router(issues.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)
 app.include_router(voice.router, prefix=settings.API_V1_STR)
+app.include_router(locations.router, prefix=settings.API_V1_STR)
