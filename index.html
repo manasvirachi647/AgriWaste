@@ -372,19 +372,25 @@
               <label class="block text-xs font-bold text-slate-700 mb-1">District *</label>
               <select id="reg-district" onchange="updateRegistrationLocations()" required class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-medium text-slate-800">
                 <option value="Ahmedabad" selected>Ahmedabad</option>
-                <option value="Surat">Surat</option>
-                <option value="Vadodara">Vadodara</option>
-                <option value="Rajkot">Rajkot</option>
+                <option value="Anand">Anand</option>
+                <option value="Banaskantha">Banaskantha</option>
+                <option value="Bharuch">Bharuch</option>
                 <option value="Bhavnagar">Bhavnagar</option>
                 <option value="Gandhinagar">Gandhinagar</option>
-                <option value="Anand">Anand</option>
-                <option value="Mehsana">Mehsana</option>
+                <option value="Jamnagar">Jamnagar</option>
+                <option value="Junagadh">Junagadh</option>
                 <option value="Kheda">Kheda</option>
-                <option value="Patan">Patan</option>
-                <option value="Bharuch">Bharuch</option>
-                <option value="Surendranagar">Surendranagar</option>
-                <option value="Morbi">Morbi</option>
                 <option value="Kutch">Kutch</option>
+                <option value="Mehsana">Mehsana</option>
+                <option value="Morbi">Morbi</option>
+                <option value="Navsari">Navsari</option>
+                <option value="Patan">Patan</option>
+                <option value="Rajkot">Rajkot</option>
+                <option value="Sabarkantha">Sabarkantha</option>
+                <option value="Surat">Surat</option>
+                <option value="Surendranagar">Surendranagar</option>
+                <option value="Vadodara">Vadodara</option>
+                <option value="Valsad">Valsad</option>
               </select>
             </div>
           </div>
@@ -392,49 +398,68 @@
 <!-- Dynamic Role Fields -->
           <!-- 1. FARMER ROLE FIELDS -->
           <div id="role-extra-farmer" class="p-2.5 bg-agri-50 border border-agri-200 rounded-xl space-y-2 text-xs">
-            <span class="font-black text-agri-900 block text-xs">🌾 Farm Location (Taluka / Village)</span>
+            <span class="font-black text-agri-900 block text-xs">🌾 Farm Location (Gujarat)</span>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Select Taluka / Area</label>
-              <select id="reg-village-select" onchange="handleFarmSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
-                <option value="" disabled selected>-- Select Taluka / Area --</option>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Taluka *</label>
+              <select id="reg-farmer-taluka" onchange="handleFarmerTalukaChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
+                <option value="" disabled selected>-- Select Taluka --</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Or Specific Village / Farm Address</label>
-              <input type="text" id="reg-village" oninput="handleFarmLocationInput()" placeholder="Village, Taluka (e.g. Sanand)" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Village *</label>
+              <input type="text" id="reg-farmer-village-search" oninput="filterFarmerVillages()" placeholder="Search village..." class="w-full px-2.5 py-1.5 mb-1 border border-slate-200 rounded-lg bg-white text-xs" />
+              <select id="reg-farmer-village-select" onchange="handleFarmerVillageSelectChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
+                <option value="" disabled selected>-- Select Village --</option>
+                <option value="__MANUAL__">Village not listed? Enter manually</option>
+              </select>
+            </div>
+            <div id="reg-farmer-village-manual-wrap" class="hidden">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Enter Village Name *</label>
+              <input type="text" id="reg-farmer-village-manual" placeholder="Enter your village name" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Complete Farm Address</label>
+              <input type="text" id="reg-farmer-address" placeholder="Survey No., Street / Landmark" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
             </div>
           </div>
 
           <!-- 2. BUYER ROLE FIELDS -->
           <div id="role-extra-buyer" class="p-2.5 bg-harvest-50 border border-harvest-200 rounded-xl space-y-2 text-xs hidden">
-            <span class="font-black text-harvest-800 block text-xs">🏭 Industry Details</span>
-            <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Select Existing Industry / Factory</label>
-              <select id="reg-company-select" onchange="handleIndustrySelectChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
-                <option value="" disabled selected>-- Select Existing Industry / Factory --</option>
-              </select>
-            </div>
-            <div id="reg-company-custom-container" class="hidden">
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Custom Company / Factory Name</label>
-              <input type="text" id="reg-company" placeholder="Enter Company / Plant Name" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+            <span class="font-black text-harvest-800 block text-xs">🏭 Industry / Factory Details</span>
+            <div class="relative">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Industry / Factory Name *</label>
+              <input type="text" id="reg-company-input" oninput="filterCompanySuggestions()" onfocus="filterCompanySuggestions()" autocomplete="off" placeholder="Search or enter any factory / company name" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800" />
+              <div id="reg-company-suggestions" class="hidden mt-1 max-h-40 overflow-y-auto bg-white border border-slate-200 rounded-lg shadow-md divide-y divide-slate-100 text-[11px] z-20"></div>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-slate-700 mb-1">Industry Type</label>
-              <select id="reg-industry" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Industry Type *</label>
+              <input type="text" id="reg-industry-search" oninput="filterIndustryTypes()" placeholder="Search industry type..." class="w-full px-2.5 py-1.5 mb-1 border border-slate-200 rounded-lg bg-white text-xs" />
+              <select id="reg-industry" onchange="handleIndustryTypeChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
                 <option value="" disabled selected>-- Select Industry Type --</option>
-                <option value="Bio-Energy & Biomass Power">Bio-Energy &amp; Biomass Power</option>
-                <option value="Paper & Pulp Mills">Paper &amp; Pulp Mills</option>
-                <option value="Briquette & Pellet Manufacturing">Briquette &amp; Pellet Manufacturing</option>
-                <option value="Textile & Spinning Mills">Textile &amp; Spinning Mills</option>
-                <option value="Chemical & Petrochemicals">Chemical &amp; Petrochemicals</option>
-                <option value="Cement & Ceramic Manufacturing">Cement &amp; Ceramic Manufacturing</option>
-                <option value="Food Processing & Agro-Industries">Food Processing &amp; Agro-Industries</option>
-                <option value="Pharmaceutical & Life Sciences">Pharmaceutical &amp; Life Sciences</option>
-                <option value="Dairy & Animal Feed Processing">Dairy &amp; Animal Feed Processing</option>
-                <option value="Steel & Heavy Engineering">Steel &amp; Heavy Engineering</option>
-                <option value="Composting & Organic Fertilizers">Composting &amp; Organic Fertilizers</option>
-                <option value="Packaging & Cardboard">Packaging &amp; Cardboard</option>
+                <option value="Agro Processing">Agro Processing</option>
+                <option value="Biomass & Renewable Energy">Biomass &amp; Renewable Energy</option>
+                <option value="Textile">Textile</option>
+                <option value="Food Processing">Food Processing</option>
+                <option value="Pharmaceutical">Pharmaceutical</option>
+                <option value="Chemical">Chemical</option>
+                <option value="Paper & Packaging">Paper &amp; Packaging</option>
+                <option value="Animal Feed">Animal Feed</option>
+                <option value="Other">Other</option>
               </select>
+            </div>
+            <div id="reg-industry-other-wrap" class="hidden">
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Specify Industry Type *</label>
+              <input type="text" id="reg-industry-other" placeholder="Enter your industry type" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Taluka / Area *</label>
+              <select id="reg-buyer-taluka" onchange="handleBuyerTalukaChange()" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs font-semibold text-slate-800">
+                <option value="" disabled selected>-- Select Taluka / Area --</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-700 mb-1">Complete Factory Address *</label>
+              <input type="text" id="reg-buyer-address" placeholder="Plot No., GIDC / Estate, Road, Landmark" class="w-full px-2.5 py-1.5 border border-slate-300 rounded-lg bg-white text-xs" />
             </div>
           </div>
 
@@ -459,9 +484,10 @@
             </div>
           </div>
 
-                    <div id="reg-pincode-container">
+          <div id="reg-pincode-container">
             <label class="block text-xs font-bold text-slate-700 mb-1">PIN Code (6 digits) *</label>
-            <input type="text" id="reg-pincode" maxlength="6" inputmode="numeric" placeholder="e.g. 382110" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-900" />
+            <input type="text" id="reg-pincode" maxlength="6" inputmode="numeric" oninput="checkPincodeMatchWarning()" placeholder="e.g. 382110" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl bg-white font-semibold text-slate-900" />
+            <div id="reg-pincode-warning" class="hidden mt-1 p-2 bg-amber-50 border border-amber-200 rounded-lg text-[11px] text-amber-800 font-medium"></div>
           </div>
 
           <button type="submit" class="w-full py-3 bg-agri-700 hover:bg-agri-800 text-white font-black rounded-xl text-xs shadow-sm transition active:scale-95">
@@ -3193,39 +3219,90 @@
       let userSpecificFields = {};
 
       if (role === 'farmer') {
-        const vInput = document.getElementById("reg-village");
-        const vSelect = document.getElementById("reg-village-select");
-        const farmLoc = (vInput && vInput.value.trim()) || (vSelect ? vSelect.value : "");
-        if (!farmLoc) {
-          alert("⚠️ Please select your taluka/area from the dropdown or enter your farm location.");
+        const tSelect = document.getElementById("reg-farmer-taluka");
+        const vSelect = document.getElementById("reg-farmer-village-select");
+        const vManual = document.getElementById("reg-farmer-village-manual");
+        const fAddr = document.getElementById("reg-farmer-address");
+
+        const talukaVal = tSelect ? tSelect.value.trim() : "";
+        if (!talukaVal) {
+          alert("⚠️ Please select your Taluka.");
           return;
         }
-        payload.farm_village = farmLoc;
+        let villageVal = vSelect ? vSelect.value.trim() : "";
+        if (villageVal === "__MANUAL__") {
+          villageVal = vManual ? vManual.value.trim() : "";
+          if (!villageVal) {
+            alert("⚠️ Please enter your village name manually.");
+            return;
+          }
+        } else if (!villageVal) {
+          alert("⚠️ Please select your village or choose 'Village not listed? Enter manually'.");
+          return;
+        }
+        const completeAddr = fAddr ? fAddr.value.trim() : "";
+
+        payload.taluka = talukaVal;
+        payload.farm_village = villageVal;
         payload.district = district;
-        userSpecificFields.village = farmLoc;
+        payload.complete_address = completeAddr || `${villageVal}, ${talukaVal}, ${district}`;
+        userSpecificFields.taluka = talukaVal;
+        userSpecificFields.village = villageVal;
+        userSpecificFields.complete_address = payload.complete_address;
       } else if (role === 'buyer') {
-        const cSelect = document.getElementById("reg-company-select");
-        const cInput = document.getElementById("reg-company");
+        const cInput = document.getElementById("reg-company-input");
         const iSelect = document.getElementById("reg-industry");
+        const iOther = document.getElementById("reg-industry-other");
+        const bTaluka = document.getElementById("reg-buyer-taluka");
+        const bAddr = document.getElementById("reg-buyer-address");
 
-        let compName = cSelect ? cSelect.value : "";
-        if (compName === 'Other' && cInput && cInput.value.trim()) {
-          compName = cInput.value.trim();
-        } else if (compName === 'Other' || !compName) {
-          alert("⚠️ Please select an existing industry/factory from the dropdown or enter your company name.");
+        const compName = cInput ? cInput.value.trim() : "";
+        if (!compName || compName.length < 2) {
+          alert("⚠️ Please enter or select your Industry / Factory Name.");
           return;
         }
 
-        const indType = (iSelect && iSelect.value) ? iSelect.value : "";
-        if (!indType) {
-          alert("⚠️ Please select your industry type.");
+        let indType = (iSelect && iSelect.value) ? iSelect.value.trim() : "";
+        if (indType === "Other") {
+          const customInd = iOther ? iOther.value.trim() : "";
+          if (!customInd) {
+            alert("⚠️ Please specify your Industry Type.");
+            return;
+          }
+          indType = customInd;
+        } else if (!indType) {
+          alert("⚠️ Please select your Industry Type.");
+          return;
+        }
+
+        const talukaVal = bTaluka ? bTaluka.value.trim() : "";
+        if (!talukaVal) {
+          alert("⚠️ Please select your Taluka / Area.");
+          return;
+        }
+        const factoryAddr = bAddr ? bAddr.value.trim() : "";
+        if (!factoryAddr) {
+          alert("⚠️ Please enter your Complete Factory Address.");
           return;
         }
 
         payload.company_name = compName;
         payload.industry_type = indType;
+        payload.taluka = talukaVal;
+        payload.facility_address = factoryAddr;
         userSpecificFields.company = compName;
         userSpecificFields.industry_type = indType;
+        userSpecificFields.taluka = talukaVal;
+        userSpecificFields.facility_address = factoryAddr;
+
+        // Save custom industry suggestion locally for future searches
+        try {
+          const saved = JSON.parse(localStorage.getItem("agriwaste_custom_industries") || "[]");
+          if (!saved.some(x => x.name.toLowerCase() === compName.toLowerCase())) {
+            saved.push({ name: compName, type: indType, pincode: pincode, taluka: talukaVal, district: district });
+            localStorage.setItem("agriwaste_custom_industries", JSON.stringify(saved));
+          }
+        } catch (e) {}
       } else if (role === 'aggregator') {
         const vehSelect = document.getElementById("reg-vehicle");
         const plateInput = document.getElementById("reg-plate-number");
@@ -3265,10 +3342,15 @@
           role: res.user.role,
           preferred_language: res.user.preferred_language || preferredLanguage,
           village: payload.farm_village || "Sanand",
+          taluka: payload.taluka || "",
+          complete_address: payload.complete_address || "",
+          company: payload.company_name || "",
+          industry_type: payload.industry_type || "",
+          facility_address: payload.facility_address || "",
           district: district,
           state: state,
           pincode: pincode,
-          location: `${district}, ${state}`
+          location: `${payload.taluka ? payload.taluka + ', ' : ''}${district}, ${state}`
         };
         localStorage.setItem("agriwaste_current_user", JSON.stringify(currentUser));
         isBackendLive = true;
@@ -3297,10 +3379,15 @@
           role: role,
           preferred_language: preferredLanguage,
           village: payload.farm_village || "Sanand",
+          taluka: payload.taluka || "",
+          complete_address: payload.complete_address || "",
+          company: payload.company_name || "",
+          industry_type: payload.industry_type || "",
+          facility_address: payload.facility_address || "",
           district: district,
           state: state,
           pincode: pincode,
-          location: `${district}, ${state}`
+          location: `${payload.taluka ? payload.taluka + ', ' : ''}${district}, ${state}`
         };
         store.users.push(newUser);
         persist();
@@ -3654,125 +3741,343 @@
       }
     };
 
+    const GUJARAT_VILLAGES_MAP = {
+      "Sanand": ["Sanand", "Bol", "Chharodi", "Chekhla", "Godhavi", "Goraj", "Iyava", "Khoraj", "Kundal", "Mankol", "Moraiya", "Nidhrad", "Telav", "Virochannagar"],
+      "Dholka": ["Dholka", "Ambaliyara", "Bhetawada", "Chaloda", "Koth", "Loliya", "Pisini", "Raikhad", "Rampur", "Sathal", "Transad", "Vautha"],
+      "Bavla": ["Bavla", "Adroda", "Bagodara", "Chiyada", "Devadthal", "Dhedhal", "Ganga", "Kavitha", "Kerala", "Memar", "Rajoda", "Ruppura"],
+      "Viramgam": ["Viramgam", "Bhojva", "Dhanwada", "Dumana", "Goraiya", "Hansalpur", "Karakthal", "Kayla", "Khengariya", "Melaj", "Sokli", "Vani"],
+      "Daskroi": ["Aslali", "Bareja", "Bhuvaldi", "Gatrad", "Geratpur", "Harniyav", "Jetalpur", "Kujad", "Kuha", "Lambha", "Miroli", "Pasunj"],
+      "Mandal": ["Mandal", "Dalod", "Endla", "Karsanpura", "Kunpur", "Nana Ubhada", "Odhav", "Ribadi", "Sher", "Sinaj", "Sitapur", "Vitthalapur"],
+      "Dhandhuka": ["Dhandhuka", "Adval", "Akru", "Bajarda", "Fedra", "Galsana", "Haripura", "Jaliya", "Kharad", "Kotda", "Padana", "Rayka"],
+      "Detroj": ["Detroj", "Rampura", "Abasana", "Bhankoda", "Gamanpura", "Kanz", "Madrisana", "Odhavpura", "Rudatal", "Shihor", "Umedpura"],
+      "Kamrej": ["Kamrej", "Abrama", "Antroli", "Bhairav", "Choryasi", "Dhoran Pardi", "Kathodara", "Kholvad", "Laskana", "Netrang", "Pasodara", "Sevni", "Umbhel", "Vav"],
+      "Olpad": ["Olpad", "Admor", "Asnad", "Bhadol", "Bhatgam", "Dihen", "Gothan", "Karanj", "Kim", "Kudsad", "Masama", "Mulad", "Sayan", "Saras"],
+      "Bardoli": ["Bardoli", "Afwa", "Astan", "Baben", "Bhamaiya", "Dhamdod", "Haripura", "Isroli", "Kadod", "Kikwad", "Mota", "Sarbhon", "Ten", "Varad"],
+      "Mangrol": ["Mangrol", "Aamba", "Borsad", "Charetha", "Hathoda", "Kosamba", "Mosali", "Nana Borsara", "Palod", "Tarsadi", "Zankhvav"],
+      "Mandvi": ["Mandvi", "Amalsadi", "Areth", "Bhojpur", "Devgadh", "Gamtalao", "Karavali", "Khared", "Moritha", "Pipalvada", "Tadkeshwar", "Vareth"],
+      "Palsana": ["Palsana", "Bagumara", "Baleshwar", "Chalthan", "Gangpor", "Haripura", "Jolva", "Kadodara", "Kareli", "Niyol", "Tantithaiya", "Vareli"],
+      "Mahuva": ["Mahuva", "Anaval", "Bamaniya", "Butwada", "Dholikui", "Karcheliya", "Kharvan", "Kosmadi", "Naldhara", "Ranat", "Valvada", "Vankal"],
+      "Choryasi": ["Choryasi", "Bhatpor", "Damka", "Dumas", "Gavier", "Hajira", "Ichchhapor", "Kavas", "Magdalla", "Mora", "Rajgari", "Sachin"],
+      "Karjan": ["Karjan", "Bharthana", "Choranda", "Handod", "Kambola", "Kandari", "Miyagam", "Nareshwar", "Palej", "Sadhali", "Vemar"],
+      "Padra": ["Padra", "Abhol", "Chansad", "Dabhasa", "Ekalbara", "Gavasad", "Jaspur", "Karkhadi", "Mobha", "Mujpur", "Ranu", "Vadu"],
+      "Waghodia": ["Waghodia", "Asoj", "Bakrol", "Gajadra", "Jarod", "Limda", "Madodhar", "Pipaliya", "Rasulabad", "Vyara"],
+      "Dabhoi": ["Dabhoi", "Bhilapur", "Chandod", "Dholar", "Karnali", "Kayavarohan", "Kukad", "Mandala", "Sathod", "Thuvavi"],
+      "Savli": ["Savli", "Alindra", "Desar", "Gothada", "Lamadpura", "Manjusar", "Moxi", "Poicha", "Raniya", "Samalaya", "Tundav"],
+      "Sinor": ["Sinor", "Anandi", "Barkal", "Malsar", "Mandva", "Sadhli", "Segva", "Surashamal", "Tersa", "Utraj"],
+      "Gondal": ["Gondal", "Bhojpara", "Charkhadi", "Devla", "Gomta", "Keshvala", "Kothariya", "Moviya", "Ribda", "Sultanpur", "Vasavad"],
+      "Jasdan": ["Jasdan", "Aatkot", "Bhadli", "Chitaliya", "Gadhadiya", "Jivapar", "Kamlapur", "Kotda Pitha", "Sanasara", "Vinchhiya"],
+      "Jetpur": ["Jetpur", "Amrapar", "Charaniya", "Devdhar", "Jetalsar", "Kagvad", "Mevasa", "Navagadh", "Pedhla", "Thana Galol"],
+      "Dhoraji": ["Dhoraji", "Bhukhi", "Chhadvavadar", "Jamnavad", "Khadkhad", "Moti Marad", "Patanvav", "Supedi", "Toraniya"],
+      "Lodhika": ["Lodhika", "Chhapra", "Devgam", "Khambha", "Khirasara", "Metoda", "Pambhar", "Pipaliya", "Vajdi"],
+      "Upleta": ["Upleta", "Bhayavadar", "Dhar", "Gadhala", "Khadkhad", "Kolki", "Moj", "Nani Vavdi", "Paneli Moti"],
+      "Anand": ["Anand", "Bakrol", "Chikhodra", "Gamdi", "Jitodia", "Karamsad", "Mogri", "Navli", "Ode", "Sarsa", "Vasad", "Vallabh Vidyanagar"],
+      "Petlad": ["Petlad", "Agas", "Bhatiel", "Dantali", "Dharmaj", "Mahelav", "Nar", "Pandoli", "Runaj", "Sunav"],
+      "Borsad": ["Borsad", "Alarsa", "Bodal", "Dabhasi", "Davol", "Jantral", "Kanthariya", "Kavitha", "Nisaraya", "Virsad"],
+      "Khambhat": ["Khambhat", "Akhol", "Bhimtalav", "Gudhel", "Jalsan", "Kalamsar", "Lunej", "Nagras", "Sokhda", "Undel"],
+      "Umreth": ["Umreth", "Ashipura", "Bhalej", "Dagjipura", "Lingda", "Pansora", "Ratanpura", "Thamna"],
+      "Kalol": ["Kalol", "Adhana", "Borisana", "Chhatral", "Dhanot", "Jaspur", "Khatraj", "Nardipur", "Pansar", "Santej", "Vadsar"],
+      "Mansa": ["Mansa", "Ajol", "Charada", "Delvad", "Itadara", "Lodra", "Mahudi", "Parsa", "Ridrol", "Solaiya"],
+      "Dehgam": ["Dehgam", "Bahiyal", "Bariya", "Chiskari", "Dharisana", "Harsoli", "Jindva", "Kadadara", "Nandol", "Rakhial"],
+      "Kadi": ["Kadi", "Adraj", "Bhatasan", "Budasan", "Dangarwa", "Irana", "Karanagar", "Nandasan", "Thol", "Vadu"],
+      "Visnagar": ["Visnagar", "Bhandu", "Denap", "Gothva", "Kansa", "Kharavda", "Pudgam", "Ralisana", "Valam"],
+      "Unjha": ["Unjha", "Aithor", "Brahmanwada", "Dabhi", "Kamli", "Karanpura", "Maktupur", "Sunokhi", "Upera"],
+      "Vijapur": ["Vijapur", "Agol", "Chadasana", "Fudeda", "Gavada", "Kukarvada", "Ladol", "Pilvai", "Ransipur"],
+      "Ankleshwar": ["Ankleshwar", "Adadara", "Amboli", "Bakrol", "Bhadi", "Bhadkodara", "Divi", "Gadkhol", "Hajat", "Kosamdi", "Piraman"],
+      "Jambusar": ["Jambusar", "Amod", "Devla", "Kahanva", "Kavi", "Magnad", "Malpur", "Sarod", "Tankari", "Uber"],
+      "Vagra": ["Vagra", "Atali", "Chanchvel", "Dahej", "Jolva", "Koliad", "Lakhigam", "Pakhajan", "Vilayat"],
+      "Nadiad": ["Nadiad", "Alindra", "Bilodara", "Chaklasi", "Dabhan", "Gutal", "Kanjri", "Piplag", "Salun", "Uttarsanda", "Vadtal"],
+      "Kapadvanj": ["Kapadvanj", "Alampur", "Antroli", "Bhungaliya", "Dadana", "Garamala", "Jaloya", "Kevadiya", "Nirmali", "Torna"],
+      "Matar": ["Matar", "Alindra", "Bhalada", "Chhipdi", "Limbasi", "Machhiel", "Palla", "Radhu", "Traj"],
+      "Palanpur": ["Palanpur", "Chadotar", "Chitrasani", "Gathaman", "Jagana", "Kanodar", "Malana", "Sadarpur", "Vagda"],
+      "Deesa": ["Deesa", "Agthala", "Akhol", "Bhildi", "Dama", "Jherda", "Kuchawada", "Lakhani", "Malgarh", "Rasana"],
+      "Himmatnagar": ["Himmatnagar", "Akodara", "Balvantpura", "Gambhoi", "Hadiol", "Ilol", "Kanknol", "Munpur", "Nikoda"],
+      "Idar": ["Idar", "Badoli", "Chadasana", "Daramlai", "Jadar", "Kadiyadara", "Laloda", "Netramali", "Vadiyavir"],
+      "Jamnagar": ["Jamnagar", "Aliabada", "Bed", "Changa", "Chela", "Dared", "Falla", "Hapa", "Moti Khavdi", "Sikka"],
+      "Junagadh": ["Junagadh", "Bhesan", "Bilkha", "Choki", "Dolatpara", "Dungarpur", "Khadia", "Majevadi", "Vanthali"],
+      "Navsari": ["Navsari", "Abrama", "Amadpor", "Dandi", "Eru", "Jalalpore", "Kabilpore", "Maroli", "Sisodra"],
+      "Gandevi": ["Gandevi", "Amalsad", "Bilimora", "Chikhli", "Devsar", "Endhal", "Khergam", "Matwad"],
+      "Valsad": ["Valsad", "Atul", "Bhagdawada", "Dungri", "Gundlav", "Pardi", "Tithal"],
+      "Vapi": ["Vapi", "Chala", "Chanod", "Chharwada", "Dungra", "Karambele", "Karvad", "Salvav"]
+    };
+
+    Object.assign(GUJARAT_DATA, {
+      "Banaskantha": {
+        defaultPin: "385001",
+        talukas: [{ name: "Palanpur", pincode: "385001" }, { name: "Deesa", pincode: "385535" }],
+        industries: [{ name: "Banas Dairy (Banaskantha Milk Union & Feed)", type: "Animal Feed", pincode: "385001" }]
+      },
+      "Sabarkantha": {
+        defaultPin: "383001",
+        talukas: [{ name: "Himmatnagar", pincode: "383001" }, { name: "Idar", pincode: "383430" }],
+        industries: [{ name: "Sabar Dairy (Sabarkantha Agro & Feed)", type: "Animal Feed", pincode: "383001" }]
+      },
+      "Jamnagar": {
+        defaultPin: "361001",
+        talukas: [{ name: "Jamnagar", pincode: "361001" }],
+        industries: [{ name: "Reliance Jamnagar Refining & Petrochemicals", type: "Chemical", pincode: "361140" }]
+      },
+      "Junagadh": {
+        defaultPin: "362001",
+        talukas: [{ name: "Junagadh", pincode: "362001" }],
+        industries: [{ name: "Junagadh Groundnut Shell Biomass Pellets", type: "Biomass & Renewable Energy", pincode: "362001" }]
+      },
+      "Navsari": {
+        defaultPin: "396445",
+        talukas: [{ name: "Navsari", pincode: "396445" }, { name: "Gandevi", pincode: "396360" }],
+        industries: [{ name: "Gandevi Co-op Sugar & Bagasse Cogeneration", type: "Biomass & Renewable Energy", pincode: "396360" }]
+      },
+      "Valsad": {
+        defaultPin: "396001",
+        talukas: [{ name: "Valsad", pincode: "396001" }, { name: "Vapi", pincode: "396191" }],
+        industries: [
+          { name: "Atul Ltd (Valsad Chemical Complex)", type: "Chemical", pincode: "396020" },
+          { name: "Vapi Paper & Packaging Mills (GIDC)", type: "Paper & Packaging", pincode: "396195" }
+        ]
+      }
+    });
+
+    const STANDARD_INDUSTRY_TYPES = [
+      "Agro Processing",
+      "Biomass & Renewable Energy",
+      "Textile",
+      "Food Processing",
+      "Pharmaceutical",
+      "Chemical",
+      "Paper & Packaging",
+      "Animal Feed",
+      "Other"
+    ];
+
+    function _cleanTalukaName(rawName) {
+      return String(rawName || "").replace(/\s*\([^)]*\)\s*/g, "").trim();
+    }
+
+    function _getVillagesForTaluka(talukaName) {
+      const clean = _cleanTalukaName(talukaName);
+      if (GUJARAT_VILLAGES_MAP[clean]) return GUJARAT_VILLAGES_MAP[clean];
+      const matchKey = Object.keys(GUJARAT_VILLAGES_MAP).find(k => clean.toLowerCase().includes(k.toLowerCase()));
+      return matchKey ? GUJARAT_VILLAGES_MAP[matchKey] : [clean];
+    }
+
+    let currentFarmerVillages = [];
+
     function updateRegistrationLocations() {
       const distSelect = document.getElementById("reg-district");
       const dist = distSelect ? distSelect.value : "Ahmedabad";
       const data = GUJARAT_DATA[dist] || GUJARAT_DATA["Ahmedabad"];
+      const talukaOptions = `<option value="" disabled selected>-- Select Taluka --</option>` +
+        data.talukas.map(t => `<option value="${_cleanTalukaName(t.name)}" data-pin="${t.pincode}">${t.name}</option>`).join("");
 
-      // 1. Update Farmer Taluka Select (Start empty with prompt)
-      const vSelect = document.getElementById("reg-village-select");
-      if (vSelect) {
-        vSelect.innerHTML = `<option value="" disabled selected>-- Select Taluka / Area --</option>` +
-          data.talukas.map(t => 
-            `<option value="${t.name}" data-pin="${t.pincode}">${t.name} (PIN: ${t.pincode})</option>`
-          ).join("") + `<option value="Other">Other Village / Area...</option>`;
-        
-        const vInput = document.getElementById("reg-village");
-        if (vInput) {
-          vInput.value = "";
-        }
+      const fTaluka = document.getElementById("reg-farmer-taluka");
+      if (fTaluka) {
+        fTaluka.innerHTML = talukaOptions;
+        currentFarmerVillages = [];
+        const vSearch = document.getElementById("reg-farmer-village-search");
+        if (vSearch) vSearch.value = "";
+        filterFarmerVillages();
+        const vManualWrap = document.getElementById("reg-farmer-village-manual-wrap");
+        if (vManualWrap) vManualWrap.classList.add("hidden");
       }
 
-      // 2. Update Buyer Industry Select (Start empty with prompt)
-      const cSelect = document.getElementById("reg-company-select");
-      if (cSelect) {
-        cSelect.innerHTML = `<option value="" disabled selected>-- Select Existing Industry / Factory --</option>` +
-          data.industries.map(ind =>
-            `<option value="${ind.name}" data-type="${ind.type}" data-pin="${ind.pincode}">${ind.name}</option>`
-          ).join("") + `<option value="Other">Other / Enter Custom Factory Name...</option>`;
+      const bTaluka = document.getElementById("reg-buyer-taluka");
+      if (bTaluka) bTaluka.innerHTML = talukaOptions;
 
-        const cCustom = document.getElementById("reg-company-custom-container");
-        if (cCustom) cCustom.classList.add("hidden");
-        const cInput = document.getElementById("reg-company");
-        if (cInput) cInput.value = "";
-      }
-
-      // Do NOT pre-fill PIN Code — leave empty until user selects an option
-      const pinInput = document.getElementById("reg-pincode");
-      if (pinInput && !pinInput.dataset.userEdited) {
-        pinInput.value = "";
-      }
+      const cInput = document.getElementById("reg-company-input");
+      if (cInput && !cInput.value) filterCompanySuggestions();
 
       const role = document.getElementById("reg-role") ? document.getElementById("reg-role").value : "farmer";
       const pinContainer = document.getElementById("reg-pincode-container");
-      if (pinContainer) {
-        pinContainer.classList.toggle("hidden", role === 'aggregator');
-      }
+      if (pinContainer) pinContainer.classList.toggle("hidden", role === 'aggregator');
+      checkPincodeMatchWarning();
     }
     window.updateRegistrationLocations = updateRegistrationLocations;
+
+    function handleFarmerTalukaChange() {
+      const fTaluka = document.getElementById("reg-farmer-taluka");
+      const pinInput = document.getElementById("reg-pincode");
+      const vSearch = document.getElementById("reg-farmer-village-search");
+      const vManualWrap = document.getElementById("reg-farmer-village-manual-wrap");
+      if (!fTaluka || !fTaluka.value) return;
+
+      currentFarmerVillages = _getVillagesForTaluka(fTaluka.value);
+      if (vSearch) vSearch.value = "";
+      if (vManualWrap) vManualWrap.classList.add("hidden");
+      filterFarmerVillages();
+
+      const opt = fTaluka.selectedOptions[0];
+      const pin = opt ? opt.getAttribute("data-pin") : "";
+      if (pin && pinInput && !pinInput.value.trim()) {
+        pinInput.value = pin;
+      }
+      checkPincodeMatchWarning();
+    }
+    window.handleFarmerTalukaChange = handleFarmerTalukaChange;
+
+    function filterFarmerVillages() {
+      const vSelect = document.getElementById("reg-farmer-village-select");
+      const vSearch = document.getElementById("reg-farmer-village-search");
+      if (!vSelect) return;
+      const q = vSearch ? vSearch.value.trim().toLowerCase() : "";
+      const filtered = currentFarmerVillages.filter(v => !q || v.toLowerCase().includes(q));
+
+      vSelect.innerHTML = `<option value="" disabled selected>-- Select Village --</option>` +
+        filtered.map(v => `<option value="${v}">${v}</option>`).join("") +
+        `<option value="__MANUAL__">Village not listed? Enter manually</option>`;
+    }
+    window.filterFarmerVillages = filterFarmerVillages;
+
+    function handleFarmerVillageSelectChange() {
+      const vSelect = document.getElementById("reg-farmer-village-select");
+      const vManualWrap = document.getElementById("reg-farmer-village-manual-wrap");
+      const vManual = document.getElementById("reg-farmer-village-manual");
+      if (!vSelect || !vManualWrap) return;
+      if (vSelect.value === "__MANUAL__") {
+        vManualWrap.classList.remove("hidden");
+        if (vManual) vManual.focus();
+      } else {
+        vManualWrap.classList.add("hidden");
+      }
+    }
+    window.handleFarmerVillageSelectChange = handleFarmerVillageSelectChange;
+
+    function handleBuyerTalukaChange() {
+      const bTaluka = document.getElementById("reg-buyer-taluka");
+      const pinInput = document.getElementById("reg-pincode");
+      if (!bTaluka || !bTaluka.value) return;
+      const opt = bTaluka.selectedOptions[0];
+      const pin = opt ? opt.getAttribute("data-pin") : "";
+      if (pin && pinInput && !pinInput.value.trim()) {
+        pinInput.value = pin;
+      }
+      checkPincodeMatchWarning();
+    }
+    window.handleBuyerTalukaChange = handleBuyerTalukaChange;
+
+    function checkPincodeMatchWarning() {
+      const pinInput = document.getElementById("reg-pincode");
+      const warnEl = document.getElementById("reg-pincode-warning");
+      if (!pinInput || !warnEl) return;
+      const pin = pinInput.value.trim();
+      if (!pin || pin.length < 6) {
+        warnEl.classList.add("hidden");
+        return;
+      }
+      const role = document.getElementById("reg-role") ? document.getElementById("reg-role").value : "farmer";
+      const talukaEl = role === "buyer" ? document.getElementById("reg-buyer-taluka") : document.getElementById("reg-farmer-taluka");
+      const expectedPin = talukaEl && talukaEl.selectedOptions[0] ? talukaEl.selectedOptions[0].getAttribute("data-pin") : "";
+      if (expectedPin && pin.slice(0, 3) !== expectedPin.slice(0, 3)) {
+        warnEl.textContent = `⚠️ Entered PIN (${pin}) does not match the selected location's typical PIN (${expectedPin}). Your selected location will be kept.`;
+        warnEl.classList.remove("hidden");
+      } else {
+        warnEl.classList.add("hidden");
+      }
+    }
+    window.checkPincodeMatchWarning = checkPincodeMatchWarning;
+
+    function _getAllIndustrySuggestions(dist) {
+      const data = GUJARAT_DATA[dist] || GUJARAT_DATA["Ahmedabad"];
+      const list = (data.industries || []).map(x => ({ ...x, district: dist }));
+      try {
+        const custom = JSON.parse(localStorage.getItem("agriwaste_custom_industries") || "[]");
+        custom.forEach(c => {
+          if (!list.some(x => x.name.toLowerCase() === c.name.toLowerCase())) list.push(c);
+        });
+      } catch (e) {}
+      return list;
+    }
+
+    function _mapIndustryType(rawType) {
+      if (!rawType) return "";
+      if (STANDARD_INDUSTRY_TYPES.includes(rawType)) return rawType;
+      const low = rawType.toLowerCase();
+      if (low.includes("agro")) return "Agro Processing";
+      if (low.includes("bio") || low.includes("pellet") || low.includes("energy")) return "Biomass & Renewable Energy";
+      if (low.includes("textile")) return "Textile";
+      if (low.includes("food")) return "Food Processing";
+      if (low.includes("pharma")) return "Pharmaceutical";
+      if (low.includes("chem")) return "Chemical";
+      if (low.includes("paper") || low.includes("pack")) return "Paper & Packaging";
+      if (low.includes("feed") || low.includes("dairy")) return "Animal Feed";
+      return "Other";
+    }
+
+    function filterCompanySuggestions() {
+      const cInput = document.getElementById("reg-company-input");
+      const box = document.getElementById("reg-company-suggestions");
+      const distSelect = document.getElementById("reg-district");
+      if (!cInput || !box) return;
+      const dist = distSelect ? distSelect.value : "Ahmedabad";
+      const q = cInput.value.trim().toLowerCase();
+      const all = _getAllIndustrySuggestions(dist);
+      const matches = all.filter(ind => !q || ind.name.toLowerCase().includes(q) || (ind.type || "").toLowerCase().includes(q)).slice(0, 8);
+
+      if (matches.length === 0) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.innerHTML = matches.map((ind, idx) => `
+        <button type="button" onmousedown="selectCompanySuggestion('${ind.name.replace(/'/g, "\\'")}', '${(ind.type || '').replace(/'/g, "\\'")}', '${ind.pincode || ''}')" class="w-full text-left px-2.5 py-1.5 hover:bg-amber-50 flex justify-between items-center">
+          <span class="font-bold text-slate-800">${ind.name}</span>
+          <span class="text-[10px] text-slate-500 ml-2 shrink-0">${_mapIndustryType(ind.type)}</span>
+        </button>
+      `).join("");
+      box.classList.remove("hidden");
+    }
+    window.filterCompanySuggestions = filterCompanySuggestions;
+
+    function selectCompanySuggestion(name, rawType, pin) {
+      const cInput = document.getElementById("reg-company-input");
+      const box = document.getElementById("reg-company-suggestions");
+      const iSelect = document.getElementById("reg-industry");
+      const pinInput = document.getElementById("reg-pincode");
+      if (cInput) cInput.value = name;
+      if (box) box.classList.add("hidden");
+      const mapped = _mapIndustryType(rawType);
+      if (iSelect && mapped) {
+        filterIndustryTypes(true);
+        iSelect.value = mapped;
+        handleIndustryTypeChange();
+      }
+      if (pin && pinInput && !pinInput.value.trim()) {
+        pinInput.value = pin;
+      }
+      checkPincodeMatchWarning();
+    }
+    window.selectCompanySuggestion = selectCompanySuggestion;
+
+    function filterIndustryTypes(resetAll = false) {
+      const searchEl = document.getElementById("reg-industry-search");
+      const iSelect = document.getElementById("reg-industry");
+      if (!iSelect) return;
+      const q = (!resetAll && searchEl) ? searchEl.value.trim().toLowerCase() : "";
+      const prev = iSelect.value;
+      const filtered = STANDARD_INDUSTRY_TYPES.filter(t => !q || t.toLowerCase().includes(q));
+      iSelect.innerHTML = `<option value="" disabled selected>-- Select Industry Type --</option>` +
+        filtered.map(t => `<option value="${t}">${t}</option>`).join("");
+      if (prev && filtered.includes(prev)) iSelect.value = prev;
+    }
+    window.filterIndustryTypes = filterIndustryTypes;
+
+    function handleIndustryTypeChange() {
+      const iSelect = document.getElementById("reg-industry");
+      const otherWrap = document.getElementById("reg-industry-other-wrap");
+      const otherInput = document.getElementById("reg-industry-other");
+      if (!iSelect || !otherWrap) return;
+      if (iSelect.value === "Other") {
+        otherWrap.classList.remove("hidden");
+        if (otherInput) otherInput.focus();
+      } else {
+        otherWrap.classList.add("hidden");
+      }
+    }
+    window.handleIndustryTypeChange = handleIndustryTypeChange;
 
     function applyAutoPincodeForCurrentRole() {
       const role = document.getElementById("reg-role") ? document.getElementById("reg-role").value : "farmer";
       const pinContainer = document.getElementById("reg-pincode-container");
-      if (pinContainer) {
-        pinContainer.classList.toggle("hidden", role === 'aggregator');
-      }
+      if (pinContainer) pinContainer.classList.toggle("hidden", role === 'aggregator');
     }
     window.applyAutoPincodeForCurrentRole = applyAutoPincodeForCurrentRole;
-
-    function handleFarmSelectChange() {
-      const vSelect = document.getElementById("reg-village-select");
-      const vInput = document.getElementById("reg-village");
-      const pinInput = document.getElementById("reg-pincode");
-      if (!vSelect || !vSelect.value) return;
-
-      if (vSelect.value === 'Other') {
-        if (vInput) {
-          vInput.value = "";
-          vInput.focus();
-        }
-        if (pinInput) pinInput.value = "";
-      } else {
-        if (vInput) vInput.value = vSelect.value;
-        const pin = vSelect.selectedOptions[0] ? vSelect.selectedOptions[0].getAttribute("data-pin") : null;
-        if (pin && pinInput) pinInput.value = pin;
-      }
-    }
-    window.handleFarmSelectChange = handleFarmSelectChange;
-
-    function handleFarmLocationInput() {
-      const vInput = document.getElementById("reg-village");
-      const pinInput = document.getElementById("reg-pincode");
-      const distSelect = document.getElementById("reg-district");
-      if (!vInput || !pinInput) return;
-      const text = vInput.value.trim().toLowerCase();
-      const dist = distSelect ? distSelect.value : "Ahmedabad";
-      const data = GUJARAT_DATA[dist] || GUJARAT_DATA["Ahmedabad"];
-
-      const match = data.talukas.find(t => t.name.toLowerCase().includes(text));
-      if (match) {
-        pinInput.value = match.pincode;
-      }
-    }
-    window.handleFarmLocationInput = handleFarmLocationInput;
-
-    function handleIndustrySelectChange() {
-      const cSelect = document.getElementById("reg-company-select");
-      const cCustom = document.getElementById("reg-company-custom-container");
-      const cInput = document.getElementById("reg-company");
-      const iSelect = document.getElementById("reg-industry");
-      const pinInput = document.getElementById("reg-pincode");
-      if (!cSelect || !cSelect.value) return;
-
-      if (cSelect.value === 'Other') {
-        if (cCustom) cCustom.classList.remove("hidden");
-        if (cInput) {
-          cInput.value = "";
-          cInput.focus();
-        }
-        if (pinInput) pinInput.value = "";
-      } else {
-        if (cCustom) cCustom.classList.add("hidden");
-        const opt = cSelect.selectedOptions[0];
-        if (opt) {
-          const type = opt.getAttribute("data-type");
-          const pin = opt.getAttribute("data-pin");
-          if (type && iSelect) iSelect.value = type;
-          if (pin && pinInput) pinInput.value = pin;
-        }
-      }
-    }
-    window.handleIndustrySelectChange = handleIndustrySelectChange;
 
     function toggleRoleProfileInputs() {
       const r = document.getElementById("reg-role").value;
