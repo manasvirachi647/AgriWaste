@@ -7,7 +7,7 @@
   "auth.username_placeholder": "યુઝરનેમ, ઇમેઇલ અથવા મોબાઇલ નંબર દાખલ કરો",
   "auth.password_label": "પાસવર્ડ",
   "auth.password_placeholder": "તમારો પાસવર્ડ દાખલ કરો",
-  "auth.sign_in_btn": "ડેશબોર્ડમાં સાઇન ઇન કરો",
+  "auth.sign_in_btn": "સાઇન ઇન કરો",
   "auth.select_role": "તમારી ભૂમિકા પસંદ કરો *",
   "auth.role_farmer": "👨‍🌾 ખેડૂત / ઉત્પાદક",
   "auth.role_buyer": "🏭 ઔદ્યોગિક ખરીદદાર (બાયોફ્યુઅલ / મિલ)",

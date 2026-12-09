@@ -7,7 +7,7 @@
   "auth.username_placeholder": "यूज़रनेम, ईमेल या मोबाइल नंबर दर्ज करें",
   "auth.password_label": "पासवर्ड",
   "auth.password_placeholder": "अपना पासवर्ड दर्ज करें",
-  "auth.sign_in_btn": "डैशबोर्ड में साइन इन करें",
+  "auth.sign_in_btn": "साइन इन करें",
   "auth.select_role": "अपनी भूमिका चुनें *",
   "auth.role_farmer": "👨‍🌾 किसान / उत्पादक",
   "auth.role_buyer": "🏭 औद्योगिक खरीदार (बायोफ्यूल / मिल)",

@@ -7,7 +7,7 @@
   "auth.username_placeholder": "Enter username, email, or mobile number",
   "auth.password_label": "Password",
   "auth.password_placeholder": "Enter your password",
-  "auth.sign_in_btn": "Sign In to Dashboard",
+  "auth.sign_in_btn": "Sign In",
   "auth.select_role": "Select Your Role *",
   "auth.role_farmer": "👨‍🌾 Farmer / Producer",
   "auth.role_buyer": "🏭 Industrial Buyer (Biofuel / Mill)",
