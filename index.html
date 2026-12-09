@@ -10135,10 +10135,19 @@ Individual dispatch requests sent to farmers.`);
     }
     window.closeFarmerVoiceModal = closeFarmerVoiceModal;
 
-    function toggleFarmerVoiceRecording() {
+    async function toggleFarmerVoiceRecording() {
       if (isVoiceRecording) {
         stopFarmerVoiceRecording();
         return;
+      }
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          stream.getTracks().forEach(t => t.stop());
+        } catch (permErr) {
+          document.getElementById("voice-status-text").textContent = "Microphone permission denied. Please allow Microphone in Phone Settings -> Apps -> AgriWaste -> Permissions, or type your message below.";
+          return;
+        }
       }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
