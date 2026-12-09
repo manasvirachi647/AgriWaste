@@ -111,7 +111,7 @@
     "Enter username, email, or mobile number": "Enter username, email, or mobile number",
     "Password": "Password",
     "Enter your password": "Enter your password",
-    "Sign In to Dashboard": "Sign In to Dashboard",
+    "Sign In to Dashboard": "Sign In",
     "Select Your Role *": "Select Your Role *",
     "Preferred Language *": "Preferred Language *",
     "Full Name *": "Full Name *",
@@ -137,7 +137,7 @@
     "PIN Code (6 digits) *": "PIN Code (6 digits) *",
     "PIN Code": "PIN Code",
     "e.g. 382110": "e.g. 382110",
-    "Register & Open My Dashboard": "Register & Open My Dashboard",
+    "Register & Open My Dashboard": "Register",
     "🌾 Farm Location (Taluka / Village)": "🌾 Farm Location (Taluka / Village)",
     "Select Taluka / Area": "Select Taluka / Area",
     "-- Select Taluka / Area --": "-- Select Taluka / Area --",
@@ -454,6 +454,7 @@
     "Start Live GPS": "Start Live GPS",
     "Pause GPS": "Pause GPS",
     "Resume GPS": "Resume GPS",
-    "🗺️ Live Shipment GPS Tracking": "🗺️ Live Shipment GPS Tracking"
+    "🗺️ Live Shipment GPS Tracking": "🗺️ Live Shipment GPS Tracking",
+    "Register": "Register"
   }
 }

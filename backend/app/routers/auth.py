@@ -23,12 +23,15 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
             detail="Public registration as Admin is not permitted. Admin accounts must be provisioned by the system.",
         )
 
+    clean_username = data.username.strip().lower()
+    clean_email = (data.email.strip().lower() if data.email else f"{clean_username}@farmer.agriwaste.local")
+
     # Check if username or email already exists
     existing = db.query(User).filter(
-        or_(User.username == data.username, User.email == data.email)
+        or_(User.username == clean_username, User.email == clean_email)
     ).first()
     if existing:
-        if existing.username == data.username:
+        if existing.username == clean_username:
             raise HTTPException(
                 status_code=status.HTTP_400_BAD_REQUEST,
                 detail="A user with this username already exists.",
@@ -54,8 +57,8 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
 
     # Create user
     new_user = User(
-        username=data.username.strip().lower(),
-        email=data.email.strip().lower(),
+        username=clean_username,
+        email=clean_email,
         hashed_password=hashed_pwd,
         full_name=data.full_name.strip(),
         phone_number=data.phone_number.strip() if data.phone_number else None,

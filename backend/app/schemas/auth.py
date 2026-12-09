@@ -6,7 +6,7 @@ from app.schemas.user import UserResponse
 
 class RegisterRequest(BaseModel):
     username: str = Field(..., min_length=3, max_length=50)
-    email: EmailStr
+    email: Optional[EmailStr] = None
     password: str = Field(..., min_length=6, max_length=100)
     full_name: str = Field(..., min_length=2, max_length=100)
     phone_number: Optional[str] = None
