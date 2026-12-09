@@ -51,6 +51,13 @@ class Order(Base):
     cancelled_at = Column(DateTime, nullable=True)
     dispute_reason = Column(Text, nullable=True)
 
+    # Phase 5 & Production Payment Tracking (OTP handover != payment)
+    pickup_verified_at = Column(DateTime, nullable=True)
+    delivery_verified_at = Column(DateTime, nullable=True)
+    payment_status = Column(String(30), default="pending", nullable=False)
+    payment_reference = Column(String(120), nullable=True)
+    paid_at = Column(DateTime, nullable=True)
+
     created_at = Column(DateTime, default=lambda: datetime.now(timezone.utc))
     updated_at = Column(DateTime, default=lambda: datetime.now(timezone.utc), onupdate=lambda: datetime.now(timezone.utc))
 

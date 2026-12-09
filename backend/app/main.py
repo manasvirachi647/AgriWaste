@@ -20,6 +20,8 @@ from app.routers import (
     admin,
     voice,
     locations,
+    otp,
+    payments,
 )
 
 
@@ -38,10 +40,11 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
-# Enable CORS for mobile & web apps
+# Enable CORS for mobile & web apps (configurable via CORS_ORIGINS env var)
+cors_origins = [o.strip() for o in settings.CORS_ORIGINS.split(",") if o.strip()] if settings.CORS_ORIGINS != "*" else ["*"]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origins=cors_origins,
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -86,3 +89,5 @@ app.include_router(issues.router, prefix=settings.API_V1_STR)
 app.include_router(admin.router, prefix=settings.API_V1_STR)
 app.include_router(voice.router, prefix=settings.API_V1_STR)
 app.include_router(locations.router, prefix=settings.API_V1_STR)
+app.include_router(otp.router, prefix=settings.API_V1_STR)
+app.include_router(payments.router, prefix=settings.API_V1_STR)

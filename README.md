@@ -1,7 +1,7 @@
 # AgriWaste Exchange
 
 **Agricultural Residue Monetization & Industrial Aggregation Platform**  
-*Implementation Status: Phases 1 to 4 Complete (Weeks 1, 2, 3 & 4)*
+*Implementation Status: Phases 1 to 5 Complete (Multilingual, 3-Party Order Chat, Farmer Voice Assistant, Live GPS Tracking, Two-Stage OTP Verification, Production Payment/Storage/SMS Adapters)*
 
 ---
 
@@ -119,3 +119,18 @@ AgriWaste/
 | **Week 2** | Auth & Security | Bcrypt password hashing, signed JWT token generation, role verification (`farmer`, `buyer`, `aggregator`, `admin`), login/registration mobile screens. | Complete |
 | **Week 3** | Farmer Module | Crop residue listing creation (`POST /listings`), stock management, storage & moisture inputs, soil health advisory, farmer listing details, and discovery of matching buyer demands. | Complete |
 | **Week 4** | Buyer Module | Industrial requirement publishing (`POST /requirements`), procurement progress tracking, plant delivery specifications, target price ranges, and discovery of matching farmer suppliers. | Complete |
+
+
+---
+
+## 🚀 Production & Cloud Deployment (Render + PostgreSQL + GitHub Pages)
+
+1. **Deploy Backend (`render.yaml`):**
+   - Connect this repository to [Render](https://render.com) as a Blueprint (`render.yaml`) to provision the FastAPI web service and managed PostgreSQL database automatically.
+   - Configure optional production credentials in Render Environment Variables (see `backend/.env.example`):
+     - `RAZORPAY_KEY_ID` & `RAZORPAY_KEY_SECRET` (Online INR payments)
+     - `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` (Cloud media storage)
+     - `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, `TWILIO_FROM_NUMBER` or `MSG91_AUTH_KEY`, `MSG91_TEMPLATE_ID` (SMS OTP delivery)
+     - `GOOGLE_MAPS_API_KEY`, `GOOGLE_TRANSLATE_API_KEY`, `GEMINI_API_KEY` (Optional Google Cloud / AI APIs)
+2. **Connect Frontend to Cloud Backend:**
+   - Open `https://manasvirachi647.github.io/AgriWaste/?api=https://YOUR-RENDER-URL.onrender.com/api/v1` once to bind the frontend to your live multi-device cloud database.

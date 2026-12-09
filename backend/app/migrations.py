@@ -33,6 +33,11 @@ COLUMN_MIGRATIONS = [
     ("buyer_profiles", "district", "VARCHAR(100)"),
     ("buyer_profiles", "taluka", "VARCHAR(100)"),
     ("buyer_profiles", "pincode", "VARCHAR(10)"),
+    ("orders", "pickup_verified_at", "DATETIME"),
+    ("orders", "delivery_verified_at", "DATETIME"),
+    ("orders", "payment_status", "VARCHAR(30) NOT NULL DEFAULT 'pending'"),
+    ("orders", "payment_reference", "VARCHAR(120)"),
+    ("orders", "paid_at", "DATETIME"),
 ]
 
 

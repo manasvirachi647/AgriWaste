@@ -16,6 +16,7 @@ from app.models.chat import (
     ChatReport,
 )
 from app.models.voice import VoiceActionLog
+from app.models.otp import OrderVerificationOTP
 
 __all__ = [
     "User",
@@ -49,4 +50,5 @@ __all__ = [
     "MessageTranslation",
     "ChatReport",
     "VoiceActionLog",
+    "OrderVerificationOTP",
 ]

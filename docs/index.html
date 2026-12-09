@@ -2040,6 +2040,43 @@
     </div>
   </div>
 
+  <!-- MODAL: PHASE 5 PICKUP & DELIVERY OTP VERIFICATION -->
+  <div id="order-otp-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
+    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+      <div class="flex justify-between items-center pb-2 border-b border-slate-100">
+        <div>
+          <h3 id="otp-modal-title" class="font-black text-sm text-slate-900">🔐 Handover OTP Verification</h3>
+          <p id="otp-modal-subtitle" class="text-[10px] text-slate-500">Two-stage pickup &amp; delivery acknowledgement</p>
+        </div>
+        <button onclick="closeOrderOtpModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
+      </div>
+
+      <div id="otp-status-summary" class="p-3 bg-slate-50 rounded-2xl border border-slate-200 text-xs space-y-1.5">
+        <div><b>Pickup Verification:</b> <span id="otp-pickup-badge">--</span></div>
+        <div><b>Delivery Verification:</b> <span id="otp-delivery-badge">--</span></div>
+        <div><b>Payment Status:</b> <span id="otp-payment-badge">--</span></div>
+      </div>
+
+      <div id="otp-recipient-box" class="hidden p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-xs space-y-1">
+        <div class="font-black text-emerald-900">Your Active Verification OTP</div>
+        <div id="otp-recipient-code" class="text-lg font-black tracking-widest text-emerald-800">--</div>
+        <p class="text-[10px] text-emerald-700">Share this OTP with the assigned transporter only after confirming physical handover.</p>
+      </div>
+
+      <div id="otp-transporter-box" class="hidden space-y-2.5 text-xs">
+        <button id="otp-generate-btn" type="button" onclick="generateOrderOtpFromModal()" class="w-full py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-black rounded-xl text-xs">
+          Send Verification OTP
+        </button>
+        <div class="flex gap-2">
+          <input type="text" id="otp-code-input" maxlength="6" inputmode="numeric" placeholder="Enter 6-digit OTP" class="flex-1 px-3 py-2 border border-slate-300 rounded-xl bg-white text-xs font-bold tracking-widest" />
+          <button type="button" onclick="verifyOrderOtpFromModal()" class="px-4 py-2 bg-agri-700 hover:bg-agri-800 text-white font-black rounded-xl text-xs">Verify</button>
+        </div>
+      </div>
+
+      <div id="otp-feedback-msg" class="hidden p-2.5 rounded-xl text-[11px] font-bold"></div>
+    </div>
+  </div>
+
 
   <!-- MODAL: EDIT CROP RESIDUE LISTING (FARMER) -->
   <div id="modal-edit-listing" class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
@@ -2578,6 +2615,12 @@
     // ====================================================
     // AGRIWASTE EXCHANGE - CLIENT & API BRIDGE
     // ====================================================
+    (function () {
+      const apiParam = new URLSearchParams(window.location.search).get("api");
+      if (apiParam && /^https?:\/\//i.test(apiParam)) {
+        localStorage.setItem("agriwaste_api_url", apiParam.replace(/\/+$/, ""));
+      }
+    })();
     const API_BASE = localStorage.getItem("agriwaste_api_url") || 
       (window.location.protocol.startsWith('http') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 
         'http://localhost:8000/api/v1' : 
@@ -4968,6 +5011,9 @@
                   <button onclick="openOrderChatModal(${o.id})" class="px-2.5 py-1 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-lg text-[10px]">
                     💬 <span data-i18n="chat.button">Order Chat</span>
                   </button>
+                  <button onclick="openOrderOtpModal(${o.id}, 'pickup', 'view')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-lg text-[10px]">
+                    🔐 Pickup OTP
+                  </button>
                   <button onclick="switchFarmerSubTab('tracking')" class="text-agri-700 font-bold hover:underline flex items-center gap-1">
                     <span>🚛</span> Track Vehicle ➔
                   </button>
@@ -6894,6 +6940,14 @@ Individual dispatch requests sent to farmers.`);
                 <button onclick="openOrderLiveMap(${orderId})" class="px-2.5 py-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold rounded-xl text-[11px]">
                   🗺️ Live Map
                 </button>
+                <button onclick="openOrderOtpModal(${orderId}, 'delivery', 'view')" class="px-2.5 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-[11px]">
+                  🔐 Delivery OTP
+                </button>
+                ${o.payment_status !== 'completed' ? `
+                  <button onclick="initiateOrderRazorpayPayment(${orderId})" class="px-2.5 py-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl text-[11px]">
+                    💳 Pay Now
+                  </button>
+                ` : ''}
                 ${isTransitOrDelivered ? `
                   <button onclick="handleBuyerConfirmDelivery(${orderId})" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-[11px] shadow-xs">
                     Confirm Delivery
@@ -7751,6 +7805,11 @@ Individual dispatch requests sent to farmers.`);
                 <button onclick="openOrderLiveMap(${job.order_id})" class="px-3 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
                   <span>🗺️</span> Live Map
                 </button>
+                ${(job.status === 'accepted' || job.status === 'picked_up' || job.status === 'in_transit') ? `
+                  <button onclick="openOrderOtpModal(${job.order_id}, '${job.status === 'accepted' ? 'pickup' : 'delivery'}', 'verify')" class="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 font-bold rounded-xl text-[11px] flex items-center justify-center gap-1">
+                    <span>🔐</span> ${job.status === 'accepted' ? 'Pickup OTP' : 'Delivery OTP'}
+                  </button>
+                ` : ''}
               </div>
               <button onclick="openOrderChatModal(${job.order_id})" class="w-full py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 font-bold rounded-xl text-xs transition flex items-center justify-center gap-1.5">
                 <span>💬</span> <span data-i18n="chat.button">Order Chat (Farmer &amp; Buyer)</span>
@@ -10652,6 +10711,143 @@ Individual dispatch requests sent to farmers.`);
       if (modal) modal.classList.add("hidden");
     }
     window.closeOrderLiveMap = closeOrderLiveMap;
+
+    // =========================================================================
+    // PHASE 5: OTP PICKUP/DELIVERY VERIFICATION & RAZORPAY PAYMENT CHECKOUT
+    // =========================================================================
+    let activeOtpOrderId = null;
+    let activeOtpStage = "pickup";
+    let activeOtpMode = "view";
+
+    function _setOtpFeedback(msg, isError = false) {
+      const fb = document.getElementById("otp-feedback-msg");
+      if (!fb) return;
+      fb.textContent = msg;
+      fb.className = `p-2.5 rounded-xl text-[11px] font-bold ${isError ? "bg-red-50 text-red-700 border border-red-200" : "bg-emerald-50 text-emerald-800 border border-emerald-200"}`;
+      fb.classList.remove("hidden");
+    }
+
+    async function openOrderOtpModal(orderId, stage, mode) {
+      activeOtpOrderId = orderId;
+      activeOtpStage = stage || "pickup";
+      activeOtpMode = mode || "view";
+
+      const modal = document.getElementById("order-otp-modal");
+      if (!modal) return;
+      document.getElementById("otp-modal-title").textContent = `🔐 Order #${orderId} — ${activeOtpStage === "pickup" ? "Pickup" : "Delivery"} Verification`;
+      document.getElementById("otp-generate-btn").textContent = activeOtpStage === "pickup" ? "Generate & Send Pickup OTP to Farmer" : "Generate & Send Delivery OTP to Buyer";
+      document.getElementById("otp-code-input").value = "";
+      document.getElementById("otp-feedback-msg").classList.add("hidden");
+      document.getElementById("otp-transporter-box").classList.toggle("hidden", activeOtpMode !== "verify");
+      document.getElementById("otp-recipient-box").classList.add("hidden");
+      modal.classList.remove("hidden");
+
+      if (!isBackendLive || !authToken) {
+        document.getElementById("otp-pickup-badge").textContent = "Requires Live Backend API";
+        document.getElementById("otp-delivery-badge").textContent = "Requires Live Backend API";
+        document.getElementById("otp-payment-badge").textContent = "Pending";
+        _setOtpFeedback("Connect to the live backend API (?api=https://...) for secure server-side OTP verification.", true);
+        return;
+      }
+
+      try {
+        const st = await apiRequest(`/orders/${orderId}/otp/status`);
+        document.getElementById("otp-pickup-badge").textContent = st.pickup_verified ? `✓ Verified (${new Date(st.pickup_verified_at).toLocaleString()})` : "Pending";
+        document.getElementById("otp-delivery-badge").textContent = st.delivery_verified ? `✓ Verified (${new Date(st.delivery_verified_at).toLocaleString()})` : "Pending";
+        document.getElementById("otp-payment-badge").textContent = st.payment_status === "completed" ? "✓ Paid" : "Pending (Separate from OTP)";
+
+        const notice = activeOtpStage === "pickup" ? st.active_pickup_notice : st.active_delivery_notice;
+        if (notice && activeOtpMode === "view") {
+          document.getElementById("otp-recipient-code").textContent = notice;
+          document.getElementById("otp-recipient-box").classList.remove("hidden");
+        }
+      } catch (err) {
+        _setOtpFeedback(err.message, true);
+      }
+    }
+    window.openOrderOtpModal = openOrderOtpModal;
+
+    function closeOrderOtpModal() {
+      const modal = document.getElementById("order-otp-modal");
+      if (modal) modal.classList.add("hidden");
+    }
+    window.closeOrderOtpModal = closeOrderOtpModal;
+
+    async function generateOrderOtpFromModal() {
+      if (!isBackendLive || !authToken || !activeOtpOrderId) return;
+      try {
+        const res = await apiRequest(`/orders/${activeOtpOrderId}/otp/generate`, "POST", { stage: activeOtpStage });
+        _setOtpFeedback(res.message, false);
+      } catch (err) {
+        _setOtpFeedback(err.message, true);
+      }
+    }
+    window.generateOrderOtpFromModal = generateOrderOtpFromModal;
+
+    async function verifyOrderOtpFromModal() {
+      if (!isBackendLive || !authToken || !activeOtpOrderId) return;
+      const code = (document.getElementById("otp-code-input").value || "").trim();
+      if (!/^\d{6}$/.test(code)) {
+        _setOtpFeedback("Please enter a valid 6-digit OTP.", true);
+        return;
+      }
+      try {
+        const res = await apiRequest(`/orders/${activeOtpOrderId}/otp/verify`, "POST", {
+          stage: activeOtpStage,
+          otp_code: code
+        });
+        _setOtpFeedback(res.message, false);
+        await openOrderOtpModal(activeOtpOrderId, activeOtpStage, activeOtpMode);
+        if (typeof renderAggregatorActiveTrips === "function") renderAggregatorActiveTrips();
+      } catch (err) {
+        _setOtpFeedback(err.message, true);
+      }
+    }
+    window.verifyOrderOtpFromModal = verifyOrderOtpFromModal;
+
+    async function initiateOrderRazorpayPayment(orderId) {
+      if (!isBackendLive || !authToken) {
+        alert("Online Razorpay payment requires connection to the live backend API server.");
+        return;
+      }
+      try {
+        const orderData = await apiRequest(`/payments/orders/${orderId}/create-order`, "POST");
+        if (!window.Razorpay) {
+          await new Promise((resolve, reject) => {
+            const s = document.createElement("script");
+            s.src = "https://checkout.razorpay.com/v1/checkout.js";
+            s.onload = resolve;
+            s.onerror = () => reject(new Error("Failed to load Razorpay Checkout"));
+            document.head.appendChild(s);
+          });
+        }
+        const rzp = new window.Razorpay({
+          key: orderData.key_id,
+          amount: orderData.amount,
+          currency: orderData.currency,
+          name: "AgriWaste Exchange",
+          description: `Order #${orderId} Biomass Settlement`,
+          order_id: orderData.razorpay_order_id,
+          handler: async function (response) {
+            try {
+              await apiRequest(`/payments/orders/${orderId}/verify`, "POST", {
+                razorpay_order_id: response.razorpay_order_id,
+                razorpay_payment_id: response.razorpay_payment_id,
+                razorpay_signature: response.razorpay_signature
+              });
+              if (typeof showToast === "function") showToast("💳 Payment verified & completed!", "success");
+              if (typeof renderBuyerOrders === "function") renderBuyerOrders();
+            } catch (err) {
+              alert(`Payment verification failed: ${err.message}`);
+            }
+          }
+        });
+        rzp.open();
+      } catch (err) {
+        alert(`Payment setup unavailable: ${err.message}`);
+      }
+    }
+    window.initiateOrderRazorpayPayment = initiateOrderRazorpayPayment;
   </script>
 </body>
 </html>

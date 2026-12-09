@@ -10,6 +10,8 @@ from app.routers import (
     admin,
     voice,
     locations,
+    otp,
+    payments,
 )
 
 __all__ = [
@@ -24,4 +26,6 @@ __all__ = [
     "admin",
     "voice",
     "locations",
+    "otp",
+    "payments",
 ]
