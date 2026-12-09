@@ -7618,7 +7618,7 @@ Individual dispatch requests sent to farmers.`);
 
             <!-- Scheduled Date & Distance -->
             <div class="flex justify-between items-center text-[11px] text-slate-500 px-1">
-              <span>📅 Scheduled: <b class="text-slate-800">${job.scheduled_pickup_date}</b></span>
+              <span>📅 Scheduled: <b class="text-slate-800">${job.scheduled_pickup_date || 'Today'}</b></span>
               <span>Est. Distance: <b class="text-slate-800">${job.estimated_distance_km || 24} km</b></span>
             </div>
 
@@ -7648,32 +7648,32 @@ Individual dispatch requests sent to farmers.`);
 
       if (!store.transportJobs) store.transportJobs = [];
       const j = store.transportJobs.find(x => x.id === jobId);
-      if (!j) return;
+      if (j) {
+        j.status = "accepted";
+        j.aggregator_id = currentUser.id;
+        j.transporter_name = currentUser.name;
+        j.vehicle_number = currentUser.vehicle_number || currentUser.vehicle_no || "GJ-01-XX-9999";
+        j.vehicle_type = currentUser.vehicle_type || currentUser.fleet || "Heavy Commercial Truck";
+        j.driver_name = currentUser.name;
+        j.driver_phone = currentUser.phone || "+91 98981 23456";
+        j.current_milestone = "Accepted - Ready for Farm Pickup";
+        j.started_at = new Date().toISOString();
 
-      j.status = "accepted";
-      j.aggregator_id = currentUser.id;
-      j.transporter_name = currentUser.name;
-      j.vehicle_number = currentUser.vehicle_number || currentUser.vehicle_no || "GJ-01-XX-9999";
-      j.vehicle_type = currentUser.vehicle_type || currentUser.fleet || "Heavy Commercial Truck";
-      j.driver_name = currentUser.name;
-      j.driver_phone = currentUser.phone || "+91 98981 23456";
-      j.current_milestone = "Accepted - Ready for Farm Pickup";
-      j.started_at = new Date().toISOString();
-
-      const o = (store.orders || []).find(x => x.id === j.order_id);
-      if (o) {
-        o.status = "transport_assigned";
-        o.transporter_id = currentUser.id;
-        o.transporter_name = currentUser.name;
-        o.driver_name = currentUser.name;
-        o.driver_phone = currentUser.phone || "+91 98981 23456";
-        o.vehicle_no = j.vehicle_number;
-        o.current_milestone = "Out for Farm Pickup";
+        const o = (store.orders || []).find(x => x.id === j.order_id);
+        if (o) {
+          o.status = "transport_assigned";
+          o.transporter_id = currentUser.id;
+          o.transporter_name = currentUser.name;
+          o.driver_name = currentUser.name;
+          o.driver_phone = currentUser.phone || "+91 98981 23456";
+          o.vehicle_no = j.vehicle_number;
+          o.current_milestone = "Out for Farm Pickup";
+        }
+        persist();
       }
 
-      persist();
-      renderAggregatorAssignedJobs();
-      renderAggregatorDashboard();
+      await renderAggregatorAssignedJobs();
+      await renderAggregatorDashboard();
       switchAggregatorTab('active');
 
       showToast("🎉 Transport Job Accepted!", "success");
@@ -7871,7 +7871,7 @@ Individual dispatch requests sent to farmers.`);
 
             <!-- Scheduled & Action -->
             <div class="flex justify-between items-center text-[11px] text-slate-500 px-1">
-              <span>📅 Scheduled: <b class="text-slate-800">${job.scheduled_pickup_date}</b></span>
+              <span>📅 Scheduled: <b class="text-slate-800">${job.scheduled_pickup_date || 'Today'}</b></span>
               ${job.picked_up_at ? `<span class="text-emerald-700 font-bold">✓ Picked up</span>` : ''}
             </div>
 
