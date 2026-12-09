@@ -24,7 +24,7 @@ def register(data: RegisterRequest, db: Session = Depends(get_db)):
         )
 
     clean_username = data.username.strip().lower()
-    clean_email = (data.email.strip().lower() if data.email else f"{clean_username}@farmer.agriwaste.local")
+    clean_email = (data.email.strip().lower() if data.email else f"{clean_username}@farmer.agriwaste.com")
 
     # Check if username or email already exists
     existing = db.query(User).filter(
