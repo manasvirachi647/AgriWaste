@@ -4701,8 +4701,27 @@
       const storage = document.getElementById("add-storage").value;
       const moist = document.getElementById("add-moisture").value;
 
+      let createdListing = null;
+      if (isBackendLive && authToken) {
+        try {
+          createdListing = await apiRequest('/listings', 'POST', {
+            material_name: mat,
+            estimated_quantity: qty,
+            unit: "tonnes",
+            price_per_unit: price,
+            location_name: loc,
+            storage_type: storage,
+            moisture_condition: moist,
+            photo_urls: uploadedResidueImage || null
+          });
+        } catch (err) {
+          alert(`Failed to publish listing: ${err.message}`);
+          return;
+        }
+      }
+
       if (!store.listings) store.listings = [];
-      store.listings.unshift({
+      store.listings.unshift(createdListing || {
         id: Date.now(),
         farmer_id: currentUser.id,
         farmer_name: currentUser.name,
@@ -10462,8 +10481,17 @@ Individual dispatch requests sent to farmers.`);
           document.getElementById("voice-reply-text").textContent = res.assistant_reply;
           speakFarmerVoiceReply(res.assistant_reply, res.language || "gu");
           activeVoiceActionId = null;
-          if (confirmBool && typeof renderFarmerHomeKPIs === "function") renderFarmerHomeKPIs();
-          if (confirmBool && typeof renderFarmerAllListings === "function") renderFarmerAllListings(currentListingFilter);
+          if (confirmBool) {
+            try {
+              const serverListings = await apiRequest('/listings/my');
+              if (Array.isArray(serverListings)) {
+                store.listings = serverListings.concat((store.listings || []).filter(l => l.farmer_id !== currentUser.id));
+                if (typeof persist === "function") persist();
+              }
+            } catch (e) {}
+            if (typeof renderFarmerHomeKPIs === "function") renderFarmerHomeKPIs();
+            if (typeof renderFarmerAllListings === "function") renderFarmerAllListings(currentListingFilter);
+          }
           return;
         } catch (err) {
           alert(`Confirmation failed: ${err.message}`);
