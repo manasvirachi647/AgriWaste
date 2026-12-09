@@ -4392,20 +4392,46 @@
     // 1. HOME SCREEN & KPIs (FEATURE 1)
     
 
-    function renderFarmerHomeKPIs() {
+    async function renderFarmerHomeKPIs() {
       setTimeout(updateNotificationDots, 50);
       if (!currentUser) return;
+      if (isBackendLive && authToken) {
+        try {
+          const [apiListings, apiOrders, apiReqs] = await Promise.all([
+            apiRequest('/listings/my').catch(() => null),
+            apiRequest('/orders').catch(() => null),
+            apiRequest('/requirements').catch(() => null)
+          ]);
+          if (Array.isArray(apiListings)) {
+            store.listings = apiListings.concat((store.listings || []).filter(l => l.farmer_id !== currentUser.id));
+          }
+          if (Array.isArray(apiOrders)) {
+            const normalized = apiOrders.map(o => ({
+              ...o,
+              material_name: o.material_name || (o.items && o.items[0] && o.items[0].material_name) || 'Crop Residue',
+              quantity: o.quantity || o.total_quantity,
+              agreed_price: o.agreed_price || o.offer_price_per_ton || (o.items && o.items[0] && o.items[0].price_per_unit) || 0,
+              farmer_id: o.farmer_id || (o.items && o.items[0] && o.items[0].farmer_id)
+            }));
+            store.orders = normalized;
+          }
+          if (Array.isArray(apiReqs)) {
+            store.requirements = apiReqs;
+          }
+          persist();
+        } catch (e) {}
+      }
       let myListings = (store.listings || []).filter(l => l.farmer_id === currentUser.id);
       let myOrders = (store.orders || []).filter(o => 
         o.farmer_id === currentUser.id || (o.items && o.items.some(i => i.farmer_id === currentUser.id))
       );
       let buyerReqs = store.requirements || [];
 
-      const activeListings = myListings.filter(l => l.status === 'available');
+      const activeListings = myListings.filter(l => l.status === 'available' || l.status === 'partially_reserved');
       const totalTonnes = activeListings.reduce((sum, l) => sum + (parseFloat(l.available_quantity) || 0), 0);
       const activeBuyerDemands = buyerReqs.filter(r => r.status === 'open' || r.status === 'partially_fulfilled');
-      const activeOrders = myOrders.filter(o => ['pending', 'awaiting_confirmation', 'offer_sent', 'confirmed', 'pickup_scheduled', 'collected', 'in_transit'].includes(o.status));
-      const pendingPickups = myOrders.filter(o => ['confirmed', 'pickup_scheduled'].includes(o.status));
+      const activeOrders = myOrders.filter(o => ['pending', 'awaiting_confirmation', 'offer_sent', 'requested', 'accepted', 'offer_accepted', 'confirmed', 'transport_pending', 'transport_assigned', 'pickup_scheduled', 'pickup_in_progress', 'pickup_verified', 'collected', 'in_transit', 'delivered', 'delivery_verified'].includes(o.status));
+      const pendingPickups = myOrders.filter(o => ['accepted', 'offer_accepted', 'confirmed', 'transport_pending', 'transport_assigned', 'pickup_scheduled'].includes(o.status));
 
       // Update KPI cards
       const elListings = document.getElementById("f-kpi-listings");
@@ -4427,9 +4453,9 @@
           ordPreview.innerHTML = `<div class="p-4 bg-white rounded-2xl border border-dashed border-slate-200 text-center text-xs text-slate-500">No active buyer orders. When an industry sends an offer for your residue, it appears here.</div>`;
         } else {
           myOrders.slice(0, 3).forEach(o => {
-            const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent';
-            const isTransit = o.status === 'in_transit';
-            const isDelivered = o.status === 'delivered';
+            const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent' || o.status === 'requested';
+            const isTransit = o.status === 'in_transit' || o.status === 'collected' || o.status === 'pickup_verified';
+            const isDelivered = o.status === 'delivered' || o.status === 'delivery_verified';
             const isCompleted = o.status === 'completed';
 
             if (isPending) {
@@ -4954,7 +4980,23 @@
       const container = document.getElementById("farmer-my-orders-container");
       if (!container) return;
 
-      const myOrders = (store.orders || []).filter(o => currentUser && o.farmer_id === currentUser.id);
+      if (isBackendLive && authToken) {
+        try {
+          const apiOrders = await apiRequest('/orders');
+          if (Array.isArray(apiOrders)) {
+            store.orders = apiOrders.map(o => ({
+              ...o,
+              material_name: o.material_name || (o.items && o.items[0] && o.items[0].material_name) || 'Crop Residue',
+              quantity: o.quantity || o.total_quantity,
+              agreed_price: o.agreed_price || o.offer_price_per_ton || (o.items && o.items[0] && o.items[0].price_per_unit) || 0,
+              farmer_id: o.farmer_id || (o.items && o.items[0] && o.items[0].farmer_id)
+            }));
+            persist();
+          }
+        } catch (e) {}
+      }
+
+      const myOrders = (store.orders || []).filter(o => currentUser && (o.farmer_id === currentUser.id || (o.items && o.items.some(i => i.farmer_id === currentUser.id))));
 
       container.innerHTML = "";
       if (myOrders.length === 0) {
@@ -4963,10 +5005,10 @@
       }
 
       myOrders.forEach(o => {
-        const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent';
-        const isConfirmed = o.status === 'confirmed' || o.status === 'pickup_scheduled';
-        const isInTransit = o.status === 'in_transit';
-        const isDelivered = o.status === 'delivered';
+        const isPending = o.status === 'pending' || o.status === 'awaiting_confirmation' || o.status === 'pending_farmer' || o.status === 'offer_sent' || o.status === 'requested';
+        const isConfirmed = ['confirmed', 'pickup_scheduled', 'accepted', 'offer_accepted', 'transport_pending', 'transport_assigned', 'pickup_in_progress'].includes(o.status);
+        const isInTransit = o.status === 'in_transit' || o.status === 'collected' || o.status === 'pickup_verified';
+        const isDelivered = o.status === 'delivered' || o.status === 'delivery_verified';
         const isCompleted = o.status === 'completed';
 
         const statusBadge = 
@@ -5146,7 +5188,24 @@
       const container = document.getElementById("farmer-tracking-container");
       if (!container) return;
 
-      const trackingOrders = store.orders.filter(o => o.farmer_id === currentUser.id && o.status !== 'rejected');
+      if (isBackendLive && authToken) {
+        try {
+          const apiOrders = await apiRequest('/orders');
+          if (Array.isArray(apiOrders)) {
+            store.orders = apiOrders.map(o => ({
+              ...o,
+              material_name: o.material_name || (o.items && o.items[0] && o.items[0].material_name) || 'Crop Residue',
+              quantity: o.quantity || o.total_quantity,
+              farmer_id: o.farmer_id || (o.items && o.items[0] && o.items[0].farmer_id)
+            }));
+          }
+        } catch (e) {}
+      }
+
+      const trackingOrders = (store.orders || []).filter(o =>
+        (o.farmer_id === currentUser.id || (o.items && o.items.some(i => i.farmer_id === currentUser.id))) &&
+        !['rejected', 'offer_rejected', 'cancelled', 'offer_sent', 'requested'].includes(o.status)
+      );
 
       container.innerHTML = "";
       if (trackingOrders.length === 0) {
@@ -5157,8 +5216,8 @@
       trackingOrders.forEach(o => {
         const isCompleted = o.status === 'completed';
         const isInTransit = o.status === 'in_transit';
-        const isCollected = o.status === 'collected';
-        const isScheduled = o.status === 'confirmed' || o.status === 'pickup_scheduled';
+        const isCollected = o.status === 'collected' || o.status === 'pickup_verified';
+        const isScheduled = ['confirmed', 'pickup_scheduled', 'accepted', 'offer_accepted', 'transport_pending', 'transport_assigned'].includes(o.status);
 
         // Calculate active step number (1 to 6)
         let step = 1;
@@ -5167,25 +5226,25 @@
         let stepIcon = "🚛";
         let progressWidth = "15%";
 
-        if (o.status === 'confirmed' || o.status === 'pickup_scheduled') {
+        if (isScheduled) {
           step = 2;
           stepTitle = "Pickup Scheduled at Farm";
           stepDesc = `Truck scheduled to arrive at your farm ${o.pickup_time || 'Today at 02:30 PM'}.`;
           stepIcon = "🕒";
           progressWidth = "32%";
-        } else if (o.status === 'collected') {
+        } else if (isCollected) {
           step = 3;
           stepTitle = "Waste Collected from Farm";
           stepDesc = `Driver loaded ${o.quantity || o.total_quantity} Tonnes of ${o.material_name} onto the truck.`;
           stepIcon = "🌾";
           progressWidth = "50%";
-        } else if (o.status === 'in_transit') {
+        } else if (isInTransit) {
           step = 4;
           stepTitle = "Truck on Highway (In Transit)";
-          stepDesc = `Driver Vikram Singh is transporting the batch to ${o.delivery_address}.`;
+          stepDesc = `Driver transporting the batch to ${o.delivery_address}.`;
           stepIcon = "🛣️";
           progressWidth = "70%";
-        } else if (o.status === 'delivered') {
+        } else if (o.status === 'delivered' || o.status === 'delivery_verified') {
           step = 5;
           stepTitle = "Delivered at Biofuel Plant";
           stepDesc = "Truck reached destination gate. Quality and weighbridge inspection in progress.";
@@ -6425,8 +6484,20 @@ ${qty} Tonnes of ${mat} needed by ${reqDate}.`);
     window.closeSupplierDetailsModal = closeSupplierDetailsModal;
 
     async function handleExpressInterest(listingId) {
-      const l = store.listings.find(x => x.id === listingId);
-      if (!l) return;
+      let l = (store.listings || []).find(x => x.id === listingId);
+      if (!l && isBackendLive && authToken) {
+        try {
+          l = await apiRequest(`/listings/${listingId}`);
+          if (l) {
+            if (!store.listings) store.listings = [];
+            store.listings.unshift(l);
+          }
+        } catch (e) {}
+      }
+      if (!l) {
+        showToast("⚠️ Listing details not found. Please refresh.", "error");
+        return;
+      }
 
       const qty = parseFloat(l.available_quantity) || 5;
       const price = parseFloat(l.price_per_unit) || 1500;
@@ -7579,19 +7650,19 @@ Individual dispatch requests sent to farmers.`);
       const j = store.transportJobs.find(x => x.id === jobId);
       if (!j) return;
 
-      j.status = "in_transit";
+      j.status = "accepted";
       j.aggregator_id = currentUser.id;
       j.transporter_name = currentUser.name;
       j.vehicle_number = currentUser.vehicle_number || currentUser.vehicle_no || "GJ-01-XX-9999";
       j.vehicle_type = currentUser.vehicle_type || currentUser.fleet || "Heavy Commercial Truck";
       j.driver_name = currentUser.name;
       j.driver_phone = currentUser.phone || "+91 98981 23456";
-      j.current_milestone = "Out for Farm Pickup";
+      j.current_milestone = "Accepted - Ready for Farm Pickup";
       j.started_at = new Date().toISOString();
 
       const o = (store.orders || []).find(x => x.id === j.order_id);
       if (o) {
-        o.status = "in_transit";
+        o.status = "transport_assigned";
         o.transporter_id = currentUser.id;
         o.transporter_name = currentUser.name;
         o.driver_name = currentUser.name;
@@ -7965,6 +8036,15 @@ Individual dispatch requests sent to farmers.`);
       if (!job) return;
 
       if (!confirm(`Confirm arrival and delivery of ${job.actual_quantity || job.expected_quantity} Tonnes of ${job.waste_type} at ${job.buyer_name} (${job.delivery_location})?`)) return;
+
+      if (isBackendLive && authToken) {
+        try {
+          await apiRequest(`/transport/jobs/${jobId}/deliver`, 'POST', { notes: "Delivered to Buyer" });
+        } catch (err) {
+          alert(`Failed to mark delivered: ${err.message}`);
+          return;
+        }
+      }
 
       job.status = 'delivered';
       job.current_milestone = "Delivered to Factory";
