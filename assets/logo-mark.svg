@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="awBg" x1="6" y1="4" x2="58" y2="60" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#065F46"/>
+      <stop offset="55%" stop-color="#047857"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <linearGradient id="awArcTop" x1="14" y1="14" x2="50" y2="30" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#A7F3D0"/>
+    </linearGradient>
+    <linearGradient id="awArcBot" x1="50" y1="50" x2="14" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FCD34D"/>
+      <stop offset="100%" stop-color="#6EE7B7"/>
+    </linearGradient>
+    <linearGradient id="awLeaf" x1="24" y1="22" x2="40" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF"/>
+      <stop offset="100%" stop-color="#D1FAE5"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Squircle Base -->
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#awBg)"/>
+  <rect x="2.75" y="2.75" width="58.5" height="58.5" rx="15.25" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+
+  <!-- Top Circular Exchange Arc + Arrowhead -->
+  <path d="M15.5 29.5C16.8 20.1 24.8 13.5 34.2 14.2C40.1 14.6 45.2 17.8 48.1 22.5"
+        stroke="url(#awArcTop)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M43.8 23.2L49.2 23.8L49.5 18.4"
+        stroke="#A7F3D0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Bottom Circular Exchange Arc + Arrowhead -->
+  <path d="M48.5 34.5C47.2 43.9 39.2 50.5 29.8 49.8C23.9 49.4 18.8 46.2 15.9 41.5"
+        stroke="url(#awArcBot)" stroke-width="3.4" stroke-linecap="round"/>
+  <path d="M20.2 40.8L14.8 40.2L14.5 45.6"
+        stroke="#6EE7B7" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Central Geometric Biomass Leaf -->
+  <path d="M32 21.5C37.5 23.2 40.5 27.8 39.6 33.4C38.8 38.2 34.6 41.2 29.2 41.8C25.2 42.2 23.2 39.2 23.8 35.1C24.7 28.9 28.2 23.8 32 21.5Z"
+        fill="url(#awLeaf)"/>
+  <!-- Inner Leaf Vein Accent -->
+  <path d="M27.2 39.2C29.6 35.2 32.1 31.4 35.2 27.6"
+        stroke="#047857" stroke-width="2.2" stroke-linecap="round"/>
+  <circle cx="32" cy="32" r="1.1" fill="#047857" fill-opacity="0.25"/>
+</svg>
