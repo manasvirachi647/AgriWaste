@@ -10140,10 +10140,12 @@ Individual dispatch requests sent to farmers.`);
         stopFarmerVoiceRecording();
         return;
       }
+      let micGranted = false;
       if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
         try {
           const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
           stream.getTracks().forEach(t => t.stop());
+          micGranted = true;
         } catch (permErr) {
           document.getElementById("voice-status-text").textContent = "Microphone permission denied. Please allow Microphone in Phone Settings -> Apps -> AgriWaste -> Permissions, or type your message below.";
           return;
@@ -10151,7 +10153,9 @@ Individual dispatch requests sent to farmers.`);
       }
       const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
       if (!SpeechRec) {
-        document.getElementById("voice-status-text").textContent = "Speech recognition is unavailable in this browser. Please type your message below.";
+        document.getElementById("voice-status-text").textContent = "Tap the input box below and use your keyboard 🎙️ mic to speak in Gujarati, Hindi, or English.";
+        const inp = document.getElementById("voice-transcript-input");
+        if (inp) inp.focus();
         return;
       }
       const langCode = document.getElementById("voice-lang-select").value || "gu";
@@ -10183,12 +10187,16 @@ Individual dispatch requests sent to farmers.`);
 
       voiceRecognition.onerror = (event) => {
         stopFarmerVoiceRecording();
-        if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        if ((event.error === "not-allowed" || event.error === "service-not-allowed") && micGranted) {
+          document.getElementById("voice-status-text").textContent = "Android WebView speech service is unavailable—tap the box below and use your keyboard 🎙️ mic (or type) to speak in Gujarati/Hindi.";
+          const inp = document.getElementById("voice-transcript-input");
+          if (inp) inp.focus();
+        } else if (event.error === "not-allowed" || event.error === "service-not-allowed") {
           document.getElementById("voice-status-text").textContent = "Microphone permission denied. Please allow microphone access or type your message below.";
         } else if (event.error === "no-speech") {
           document.getElementById("voice-status-text").textContent = "Could not hear clearly. Please tap the mic and speak again.";
         } else {
-          document.getElementById("voice-status-text").textContent = `Voice input issue (${event.error}). You can type your request below.`;
+          document.getElementById("voice-status-text").textContent = `Voice input issue (${event.error}). You can use your keyboard 🎙️ mic or type below.`;
         }
       };
 
