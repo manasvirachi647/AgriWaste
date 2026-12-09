@@ -111,7 +111,7 @@
     "Enter username, email, or mobile number": "યુઝરનેમ, ઇમેઇલ અથવા મોબાઇલ નંબર દાખલ કરો",
     "Password": "પાસવર્ડ",
     "Enter your password": "તમારો પાસવર્ડ દાખલ કરો",
-    "Sign In to Dashboard": "ડેશબોર્ડમાં સાઇન ઇન કરો",
+    "Sign In to Dashboard": "સાઇન ઇન કરો",
     "Select Your Role *": "તમારી ભૂમિકા પસંદ કરો *",
     "Preferred Language *": "પસંદગીની ભાષા *",
     "Full Name *": "પૂરું નામ *",
@@ -137,7 +137,7 @@
     "PIN Code (6 digits) *": "પિન કોડ (6 અંક) *",
     "PIN Code": "પિન કોડ",
     "e.g. 382110": "દા.ત. 382110",
-    "Register & Open My Dashboard": "રજીસ્ટર કરો અને ડેશબોર્ડ ખોલો",
+    "Register & Open My Dashboard": "નોંધણી કરો",
     "🌾 Farm Location (Taluka / Village)": "🌾 ખેતરનું સ્થાન (તાલુકો / ગામ)",
     "Select Taluka / Area": "તાલુકો / વિસ્તાર પસંદ કરો",
     "-- Select Taluka / Area --": "-- તાલુકો / વિસ્તાર પસંદ કરો --",
@@ -454,6 +454,7 @@
     "Start Live GPS": "લાઇવ જીપીએસ શરૂ કરો",
     "Pause GPS": "જીપીએસ થોભાવો",
     "Resume GPS": "જીપીએસ ફરી શરૂ કરો",
-    "🗺️ Live Shipment GPS Tracking": "🗺️ લાઇવ શિપમેન્ટ જીપીએસ ટ્રેકિંગ"
+    "🗺️ Live Shipment GPS Tracking": "🗺️ લાઇવ શિપમેન્ટ જીપીએસ ટ્રેકિંગ",
+    "Register": "નોંધણી કરો"
   }
 }
