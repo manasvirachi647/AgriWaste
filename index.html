@@ -245,7 +245,7 @@
     </div>
 
     <!-- Drawer Footer -->
-    <div class="p-3 border-t border-slate-100">
+    <div class="p-3 border-t border-slate-100" style="padding-bottom: max(3.5rem, calc(env(safe-area-inset-bottom, 0px) + 2.5rem));">
       <button onclick="handleLogout()" class="w-full flex items-center justify-center gap-2 px-3 py-2.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-700 text-xs font-black transition">
         <span>🚪</span>
         <span data-i18n="nav.sign_out">Sign Out</span>
@@ -256,7 +256,7 @@
 
 
     <!-- VIEWS CONTAINER -->
-    <main class="flex-1 overflow-y-auto no-scrollbar p-4 space-y-4">
+    <main class="flex-1 overflow-y-auto no-scrollbar p-4 pb-16 space-y-4">
 
       <!-- ========================================== -->
       <!-- VIEW 1: AUTHENTICATION / SIGN IN & SIGN UP -->
@@ -1874,8 +1874,8 @@
 
 
   <!-- MODAL 1: ADD RESIDUE LISTING (FARMER) -->
-  <div id="modal-add-residue" class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-add-residue" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900">🌾 List New Crop Residue</h3>
         <button onclick="closeAddResidueModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
@@ -1949,8 +1949,8 @@
   </div>
 
   <!-- MODAL: PHASE 3 FARMER AI VOICE ASSISTANT -->
-  <div id="farmer-voice-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="farmer-voice-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
           <h3 class="font-black text-sm text-slate-900">🎙️ Farmer Voice Assistant</h3>
@@ -2007,8 +2007,8 @@
   </div>
 
   <!-- MODAL: PHASE 4 LIVE GPS TRACKING MAP -->
-  <div id="live-tracking-map-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-lg p-5 space-y-3 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="live-tracking-map-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-lg p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
           <h3 id="live-map-title" class="font-black text-sm text-slate-900">🗺️ Live Shipment GPS Tracking</h3>
@@ -2041,8 +2041,8 @@
   </div>
 
   <!-- MODAL: PHASE 5 PICKUP & DELIVERY OTP VERIFICATION -->
-  <div id="order-otp-modal" class="fixed inset-0 bg-black/60 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="order-otp-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
           <h3 id="otp-modal-title" class="font-black text-sm text-slate-900">🔐 Handover OTP Verification</h3>
@@ -2079,8 +2079,8 @@
 
 
   <!-- MODAL: EDIT CROP RESIDUE LISTING (FARMER) -->
-  <div id="modal-edit-listing" class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-edit-listing" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900">✏️ Edit Crop Residue Listing</h3>
         <button onclick="closeEditListingModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
@@ -2144,8 +2144,8 @@
 
   <!-- MODAL 2: POST PROCUREMENT REQUIREMENT (BUYER) -->
     <!-- MODAL: POST / EDIT PROCUREMENT REQUIREMENT (FEATURE 2) -->
-  <div id="modal-post-req" class="fixed inset-0 bg-black/50 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-post-req" class="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 id="modal-post-req-title" class="font-black text-sm text-slate-900">🏭 Post Procurement Requirement</h3>
         <button onclick="closePostRequirementModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
@@ -2228,8 +2228,8 @@
 
   
   <!-- MODAL: MULTI-FARMER ORDER BUILDER (FEATURE 5) -->
-  <div id="modal-order-builder" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-order-builder" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
           <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
@@ -2292,8 +2292,8 @@
 
 
   <!-- MODAL: REQUIREMENT DETAILS (FEATURE 3) -->
-  <div id="modal-req-details" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-req-details" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>📋</span> Requirement Specifications
@@ -2309,8 +2309,8 @@
 
 
   <!-- MODAL: FARMER SUPPLIER DETAILS (FEATURE 4) -->
-  <div id="modal-supplier-details" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-supplier-details" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900">🌾 Farmer Listing Details</h3>
         <button onclick="closeSupplierDetailsModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 font-bold flex items-center justify-center">&times;</button>
@@ -2323,8 +2323,8 @@
 
 
   <!-- MODAL: ORDER DETAILS & VISUAL TRACKING (FEATURE 6) -->
-  <div id="modal-order-tracking" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-order-tracking" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <div>
           <h3 id="track-modal-title" class="font-black text-sm text-slate-900">📦 Order Tracking</h3>
@@ -2341,8 +2341,8 @@
 
 
   <!-- MODAL: PAYMENT RECEIPT (FEATURE 7) -->
-  <div id="modal-buyer-receipt" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-buyer-receipt" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>🧾</span> Official Procurement Receipt
@@ -2367,8 +2367,8 @@
 
   <!-- MODAL 3: ISSUE / DISPUTE REPORTING -->
     <!-- MODAL: REJECT TRANSPORT JOB (AGGREGATOR) -->
-  <div id="modal-reject-job" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-reject-job" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span class="text-red-500">❌</span> Decline Transport Assignment
@@ -2400,8 +2400,8 @@
   </div>
 
     <!-- MODAL: ADMIN USER DETAILS -->
-  <div id="modal-admin-user-detail" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-admin-user-detail" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>👤</span> User Account Record
@@ -2415,8 +2415,8 @@
   </div>
 
   <!-- MODAL: ADMIN ASSIGN AGGREGATOR TO TRANSPORT JOB -->
-  <div id="modal-admin-assign-aggregator" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-admin-assign-aggregator" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>🚛</span> Assign Aggregator to Trip
@@ -2448,8 +2448,8 @@
   </div>
 
   <!-- MODAL: CONFIRM PICKUP & RECORD ACTUAL QUANTITY (AGGREGATOR) -->
-  <div id="modal-pickup-confirmation" class="fixed inset-0 bg-black/50 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[90vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-pickup-confirmation" class="fixed inset-0 bg-black/50 z-[100] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-3.5 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>🚜</span> Confirm Waste Collection / Pickup
@@ -9545,8 +9545,8 @@ Individual dispatch requests sent to farmers.`);
   </script>
 
   <!-- MODAL: TRANSACTION RECEIPT VIEWER -->
-  <div id="modal-receipt-viewer" class="fixed inset-0 bg-black/60 z-[110] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[92vh] overflow-y-auto no-scrollbar shadow-2xl">
+  <div id="modal-receipt-viewer" class="fixed inset-0 bg-black/60 z-[110] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md p-5 space-y-4 max-h-[82vh] overflow-y-auto no-scrollbar shadow-2xl">
       <div class="flex justify-between items-center pb-2 border-b border-slate-100">
         <h3 class="font-black text-sm text-slate-900 flex items-center gap-1.5">
           <span>🧾</span> Official Transaction Receipt
@@ -9573,8 +9573,8 @@ Individual dispatch requests sent to farmers.`);
   <div id="app-toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-[9999] w-[92%] max-w-sm pointer-events-none flex flex-col items-center gap-2"></div>
 
   <!-- MODAL: THREE-PARTY ORDER CHAT -->
-  <div id="modal-order-chat" class="fixed inset-0 bg-black/60 z-[115] flex items-end sm:items-center justify-center p-0 sm:p-4 hidden">
-    <div class="bg-white rounded-t-3xl sm:rounded-3xl w-full max-w-md h-[88vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="modal-order-chat" class="fixed inset-0 bg-black/60 z-[115] flex items-center justify-center p-4 hidden">
+    <div class="bg-white rounded-3xl w-full max-w-md h-[88vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Chat Header -->
       <div class="p-4 bg-gradient-to-r from-slate-900 to-slate-800 text-white flex items-center justify-between shrink-0">
         <div>
