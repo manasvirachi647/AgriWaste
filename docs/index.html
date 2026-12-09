@@ -2624,7 +2624,7 @@
     const API_BASE = localStorage.getItem("agriwaste_api_url") || 
       (window.location.protocol.startsWith('http') && (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1') ? 
         'http://localhost:8000/api/v1' : 
-        (window.Capacitor ? 'http://10.0.2.2:8000/api/v1' : 'http://localhost:8000/api/v1'));
+        'https://agriwaste-exchange-api.onrender.com/api/v1');
 
     let isBackendLive = false;
     let authToken = localStorage.getItem("agriwaste_jwt_token") || null;
