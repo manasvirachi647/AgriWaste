@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Optional
 import enum
 from sqlalchemy import Column, Integer, String, Float, DateTime, Enum, ForeignKey, Text
 from sqlalchemy.orm import relationship
@@ -50,3 +51,11 @@ class WasteListing(Base):
     # Relationships
     farmer = relationship("User", back_populates="listings")
     order_items = relationship("OrderItem", back_populates="listing")
+
+    @property
+    def farmer_name(self) -> str:
+        return self.farmer.full_name if self.farmer and self.farmer.full_name else "Farmer"
+
+    @property
+    def farmer_phone(self) -> Optional[str]:
+        return self.farmer.phone_number if self.farmer else None

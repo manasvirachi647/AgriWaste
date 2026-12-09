@@ -35,6 +35,8 @@ class BuyerRequirementUpdate(BaseModel):
 class BuyerRequirementResponse(BuyerRequirementBase):
     id: int
     buyer_id: int
+    buyer_name: Optional[str] = None
+    buyer_company: Optional[str] = None
     fulfilled_quantity: float
     status: RequirementStatus
     created_at: datetime

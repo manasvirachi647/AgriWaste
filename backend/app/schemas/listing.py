@@ -39,6 +39,8 @@ class WasteListingUpdate(BaseModel):
 class WasteListingResponse(WasteListingBase):
     id: int
     farmer_id: int
+    farmer_name: Optional[str] = None
+    farmer_phone: Optional[str] = None
     available_quantity: float
     verified_quantity: Optional[float] = None
     status: ListingStatus

@@ -31,6 +31,8 @@ class OrderItemResponse(BaseModel):
     order_id: int
     listing_id: int
     farmer_id: int
+    farmer_name: Optional[str] = None
+    location: Optional[str] = None
     committed_quantity: float
     collected_quantity: Optional[float] = None
     delivered_quantity: Optional[float] = None
@@ -60,9 +62,16 @@ class OrderStatusHistoryResponse(BaseModel):
 class OrderResponse(BaseModel):
     id: int
     buyer_id: int
+    buyer_name: Optional[str] = None
+    buyer_phone: Optional[str] = None
     farmer_id: Optional[int] = None
+    farmer_name: Optional[str] = None
+    farmer_phone: Optional[str] = None
     listing_id: Optional[int] = None
     requirement_id: Optional[int] = None
+    material_name: Optional[str] = None
+    collection_location: Optional[str] = None
+    payment_status: Optional[str] = "pending"
     total_quantity: float
     unit: str
     total_amount: float

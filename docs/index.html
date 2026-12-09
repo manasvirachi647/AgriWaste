@@ -4954,7 +4954,7 @@
           <div class="p-4 bg-white rounded-2xl border border-slate-200 shadow-xs space-y-2.5 text-xs">
             <div class="flex justify-between items-start">
               <div>
-                <span class="font-black text-slate-900 text-sm">${m.requirement.buyer_name}</span>
+                <span class="font-black text-slate-900 text-sm">${m.requirement.buyer_name || m.requirement.buyer_company || 'Industrial Buyer'}</span>
                 <div class="text-[11px] text-slate-600 mt-0.5">Demands: <b>${m.requirement.required_quantity} T ${m.requirement.material_name}</b></div>
                 <div class="text-[10px] text-slate-500">Your Stock: <b>${m.listing.material_name} (${m.listing.available_quantity} T available)</b></div>
               </div>

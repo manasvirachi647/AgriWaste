@@ -1,4 +1,5 @@
 from datetime import datetime, timezone
+from typing import Optional
 import enum
 from sqlalchemy import Column, Integer, String, Float, DateTime, Enum, ForeignKey, Text
 from sqlalchemy.orm import relationship
@@ -69,6 +70,51 @@ class Order(Base):
     transport_jobs = relationship("TransportJob", back_populates="order", cascade="all, delete-orphan")
     status_history = relationship("OrderStatusHistory", back_populates="order", cascade="all, delete-orphan")
 
+    @property
+    def buyer_name(self) -> str:
+        if self.buyer:
+            bp = getattr(self.buyer, "buyer_profile", None)
+            if bp and bp.company_name:
+                return bp.company_name
+            return self.buyer.full_name or "Industrial Buyer"
+        return "Industrial Buyer"
+
+    @property
+    def buyer_phone(self) -> Optional[str]:
+        return self.buyer.phone_number if self.buyer else None
+
+    @property
+    def farmer_name(self) -> str:
+        if self.farmer and self.farmer.full_name:
+            return self.farmer.full_name
+        if self.items and self.items[0].farmer and self.items[0].farmer.full_name:
+            return self.items[0].farmer.full_name
+        return "Farmer"
+
+    @property
+    def farmer_phone(self) -> Optional[str]:
+        if self.farmer and self.farmer.phone_number:
+            return self.farmer.phone_number
+        if self.items and self.items[0].farmer:
+            return self.items[0].farmer.phone_number
+        return None
+
+    @property
+    def material_name(self) -> str:
+        if self.listing and self.listing.material_name:
+            return self.listing.material_name
+        if self.items and self.items[0].listing and self.items[0].listing.material_name:
+            return self.items[0].listing.material_name
+        return "Crop Residue"
+
+    @property
+    def collection_location(self) -> Optional[str]:
+        if self.listing and self.listing.location_name:
+            return self.listing.location_name
+        if self.items and self.items[0].listing:
+            return self.items[0].listing.location_name
+        return None
+
 
 class OrderItem(Base):
     """Represents an individual farmer's contribution to a buyer order (multi-farmer fulfillment)."""
@@ -91,6 +137,14 @@ class OrderItem(Base):
     order = relationship("Order", back_populates="items")
     listing = relationship("WasteListing", back_populates="order_items")
     farmer = relationship("User")
+
+    @property
+    def farmer_name(self) -> str:
+        return self.farmer.full_name if self.farmer and self.farmer.full_name else "Farmer"
+
+    @property
+    def location(self) -> Optional[str]:
+        return self.listing.location_name if self.listing else None
 
 
 class OrderStatusHistory(Base):

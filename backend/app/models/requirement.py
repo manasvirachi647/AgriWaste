@@ -40,3 +40,16 @@ class BuyerRequirement(Base):
     buyer = relationship("User", back_populates="requirements")
     matches = relationship("Match", back_populates="requirement", cascade="all, delete-orphan")
     orders = relationship("Order", back_populates="requirement")
+
+    @property
+    def buyer_name(self) -> str:
+        if self.buyer:
+            bp = getattr(self.buyer, "buyer_profile", None)
+            if bp and bp.company_name:
+                return bp.company_name
+            return self.buyer.full_name or "Industrial Buyer"
+        return "Industrial Buyer"
+
+    @property
+    def buyer_company(self) -> str:
+        return self.buyer_name
